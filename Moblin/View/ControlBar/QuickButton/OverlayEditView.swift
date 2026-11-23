@@ -161,13 +161,16 @@ private struct OverlayCommitTextFieldView: View {
     }
 
     var body: some View {
-        HStack {
+        VStack(alignment: .leading, spacing: 4) {
             Text(title)
+                .font(.caption)
                 .foregroundStyle(.secondary)
-                .frame(width: 60, alignment: .leading)
             TextField(title, text: $draft)
                 .disableAutocorrection(true)
                 .focused($focused)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.08)))
                 .onSubmit {
                     commit()
                 }
@@ -219,54 +222,6 @@ private struct OverlayColorSwatchesView: View {
             .padding(.vertical, 4)
         }
         .scrollIndicators(.hidden)
-    }
-}
-
-private struct OverlayTitleAndFooterView: View {
-    let model: Model
-    @ObservedObject var branding: SettingsWidgetBhoomiBranding
-    @State private var colorScheme: SettingsWidgetBhoomiBrandingColorScheme = .gold
-
-    private func update() {
-        model.resetSelectedScene(changeScene: false, attachCamera: false)
-        model.storeSettings()
-    }
-
-    var body: some View {
-        Section {
-            OverlayCommitTextFieldView(title: String(localized: "Title"), value: branding.header) {
-                branding.header = $0
-                update()
-            }
-            OverlayCommitTextFieldView(title: String(localized: "Footer"), value: branding.footer) {
-                branding.footer = $0
-                update()
-            }
-            OverlayColorSwatchesView(selected: colorScheme) {
-                colorScheme = $0
-                branding.setColorScheme($0)
-                update()
-            }
-            DisclosureGroup("More") {
-                Toggle("Show logo", isOn: $branding.showLogo)
-                    .onChange(of: branding.showLogo) { _ in
-                        update()
-                    }
-                DisclosureGroup("Title style") {
-                    BhoomiTextStyleSettingsView(style: branding.titleStyle, onChange: update)
-                }
-                DisclosureGroup("Footer style") {
-                    BhoomiTextStyleSettingsView(style: branding.footerStyle, onChange: update)
-                }
-            }
-        } header: {
-            Text("Title and footer")
-        } footer: {
-            Text("Leave the footer empty to hide it.")
-        }
-        .onAppear {
-            colorScheme = branding.colorScheme
-        }
     }
 }
 
@@ -415,9 +370,93 @@ private struct OverlayLayerEditView: View {
     }
 }
 
-private struct OverlayBackgroundView: View {
+private struct OverlayCardView<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+            content()
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.white.opacity(0.07)))
+    }
+}
+
+private struct OverlayPillLabelView: View {
+    let title: String
+    let image: String
+
+    var body: some View {
+        Label(title, systemImage: image)
+            .font(.subheadline.weight(.medium))
+            .lineLimit(1)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.1)))
+    }
+}
+
+private struct OverlayTextCardView: View {
     let model: Model
-    @ObservedObject var widget: SettingsWidget
+    @ObservedObject var branding: SettingsWidgetBhoomiBranding
+
+    private func update() {
+        model.resetSelectedScene(changeScene: false, attachCamera: false)
+        model.storeSettings()
+    }
+
+    var body: some View {
+        OverlayCardView(title: String(localized: "Title and footer")) {
+            OverlayCommitTextFieldView(title: String(localized: "Title"), value: branding.header) {
+                branding.header = $0
+                update()
+            }
+            OverlayCommitTextFieldView(title: String(localized: "Footer"), value: branding.footer) {
+                branding.footer = $0
+                update()
+            }
+            OverlayColorSwatchesView(selected: branding.colorScheme) {
+                branding.setColorScheme($0)
+                update()
+            }
+            NavigationLink {
+                Form {
+                    Section {
+                        Toggle("Show logo", isOn: $branding.showLogo)
+                            .onChange(of: branding.showLogo) { _ in
+                                update()
+                            }
+                    }
+                    Section {
+                        BhoomiTextStyleSettingsView(style: branding.titleStyle, onChange: update)
+                    } header: {
+                        Text("Title text")
+                    }
+                    Section {
+                        BhoomiTextStyleSettingsView(style: branding.footerStyle, onChange: update)
+                    } header: {
+                        Text("Footer text")
+                    }
+                }
+                .navigationTitle("Logo and fonts")
+            } label: {
+                OverlayPillLabelView(title: String(localized: "Logo and fonts"), image: "textformat.size")
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+private struct OverlayBackgroundCardView: View {
+    let model: Model
+    let widget: SettingsWidget
     @ObservedObject var branding: SettingsWidgetBhoomiBranding
     @State private var selectedImage: PhotosPickerItem?
     @State private var thumbnail: UIImage?
@@ -428,21 +467,40 @@ private struct OverlayBackgroundView: View {
             .flatMap { UIImage(data: $0) }
     }
 
+    private func update() {
+        model.resetSelectedScene(changeScene: false, attachCamera: false)
+        model.storeSettings()
+    }
+
     var body: some View {
-        Section {
+        OverlayCardView(title: String(localized: "Background")) {
             let thumbnail = thumbnail
-            PhotosPicker(selection: $selectedImage, matching: .images) {
+            HStack(spacing: 10) {
                 if let thumbnail {
-                    HStack {
-                        Image(uiImage: thumbnail)
-                            .resizable()
-                            .aspectRatio(16 / 9, contentMode: .fill)
-                            .frame(width: 112, height: 63)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
-                        Text("Change background")
+                    Image(uiImage: thumbnail)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 96, height: 54)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+                PhotosPicker(selection: $selectedImage, matching: .images) {
+                    OverlayPillLabelView(title: thumbnail == nil ? String(localized: "Choose image") :
+                        String(localized: "Change"),
+                        image: "photo.on.rectangle")
+                }
+                .buttonStyle(.plain)
+                if thumbnail != nil {
+                    Button {
+                        model.setOverlayBackgroundImage(widget: widget, data: nil)
+                        selectedImage = nil
+                        loadThumbnail()
+                    } label: {
+                        Image(systemName: "trash")
+                            .foregroundStyle(.red)
+                            .frame(width: 40, height: 38)
+                            .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.1)))
                     }
-                } else {
-                    Label("Choose background image", systemImage: "photo.on.rectangle")
+                    .buttonStyle(.plain)
                 }
             }
             .onChange(of: selectedImage) { item in
@@ -454,29 +512,20 @@ private struct OverlayBackgroundView: View {
             }
             if branding.backgroundImageId != nil {
                 Toggle("Show camera in the middle", isOn: $branding.backgroundKeepsCamera)
+                    .font(.subheadline)
                     .onChange(of: branding.backgroundKeepsCamera) { _ in
-                        model.resetSelectedScene(changeScene: false, attachCamera: false)
-                        model.storeSettings()
+                        update()
                     }
                 HStack {
                     Text("Opacity")
+                        .font(.subheadline)
                     Slider(value: $branding.backgroundOpacity, in: 0.1 ... 1) { editing in
                         if !editing {
-                            model.resetSelectedScene(changeScene: false, attachCamera: false)
-                            model.storeSettings()
+                            update()
                         }
                     }
                 }
-                Button("Remove background", role: .destructive) {
-                    model.setOverlayBackgroundImage(widget: widget, data: nil)
-                    selectedImage = nil
-                    loadThumbnail()
-                }
             }
-        } header: {
-            Text("Background")
-        } footer: {
-            Text("Fills the frame. With Show camera on, the image only covers the border and title and footer bands.")
         }
         .onAppear {
             loadThumbnail()
@@ -492,25 +541,30 @@ private struct OverlayLayerRowView: View {
     @State private var thumbnail: UIImage?
 
     var body: some View {
-        HStack {
-            if widget.type == .text {
-                Image(systemName: "textformat")
-                    .frame(width: 64, height: 36)
-                Text(text.formatString)
-                    .lineLimit(1)
+        HStack(spacing: 10) {
+            if let thumbnail {
+                Image(uiImage: thumbnail)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 48, height: 30)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
             } else {
-                if let thumbnail {
-                    Image(uiImage: thumbnail)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 64, height: 36)
-                } else {
-                    Image(systemName: "photo")
-                        .frame(width: 64, height: 36)
-                }
-                Text(fill.originalImageId == nil ? String(localized: "Image") : String(localized: "Image, fills overlay"))
+                Image(systemName: widget.type == .text ? "textformat" : "photo")
+                    .frame(width: 48, height: 30)
             }
+            Text(widget.type == .text ? text.formatString :
+                fill.originalImageId == nil ? String(localized: "Image") : String(localized: "Image, fills overlay"))
+                .font(.subheadline)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.secondary)
         }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.08)))
         .onAppear {
             if widget.type == .image {
                 thumbnail = model.imageStorage.tryRead(id: widget.id).flatMap { UIImage(data: $0) }
@@ -519,70 +573,122 @@ private struct OverlayLayerRowView: View {
     }
 }
 
-struct OverlayEditView: View {
+private struct OverlayLayersCardView: View {
     let model: Model
     @ObservedObject var scene: SettingsScene
     @State private var selectedImage: PhotosPickerItem?
 
-    private func frameWidgets() -> [SettingsWidget] {
-        model.widgetsInScene(scene).filter { $0.type == .bhoomiBranding }
-    }
-
     var body: some View {
-        Form {
-            ForEach(frameWidgets()) { widget in
-                OverlayTitleAndFooterView(model: model, branding: widget.bhoomiBranding)
-                if widget.bhoomiBranding.style == .frame {
-                    OverlayBackgroundView(model: model, widget: widget, branding: widget.bhoomiBranding)
+        OverlayCardView(title: String(localized: "Layers")) {
+            ForEach(model.overlayLayers(scene), id: \.0.id) { sceneWidget, widget in
+                NavigationLink {
+                    OverlayLayerEditView(model: model,
+                                         database: model.database,
+                                         scene: scene,
+                                         sceneWidget: sceneWidget,
+                                         widget: widget,
+                                         fill: widget.imageFill)
+                } label: {
+                    OverlayLayerRowView(model: model, widget: widget, text: widget.text, fill: widget.imageFill)
                 }
+                .buttonStyle(.plain)
             }
-            Section {
-                let layers = model.overlayLayers(scene)
-                ForEach(layers, id: \.0.id) { sceneWidget, widget in
-                    NavigationLink {
-                        OverlayLayerEditView(model: model,
-                                             database: model.database,
-                                             scene: scene,
-                                             sceneWidget: sceneWidget,
-                                             widget: widget,
-                                             fill: widget.imageFill)
-                    } label: {
-                        OverlayLayerRowView(model: model, widget: widget, text: widget.text, fill: widget.imageFill)
-                    }
-                }
-                .onDelete { offsets in
-                    for index in offsets {
-                        model.deleteOverlayLayer(scene: scene, sceneWidget: layers[index].0)
-                    }
-                }
+            HStack(spacing: 8) {
                 PhotosPicker(selection: $selectedImage, matching: .images) {
-                    Label("Add image", systemImage: "photo.badge.plus")
+                    OverlayPillLabelView(title: String(localized: "Add image"), image: "photo.badge.plus")
                 }
-                .onChange(of: selectedImage) { item in
-                    loadPickedImage(item) { data in
-                        model.addOverlayImageLayer(scene: scene, data: data)
-                        selectedImage = nil
-                    }
-                }
+                .buttonStyle(.plain)
                 Button {
                     model.addOverlayTextLayer(scene: scene)
                 } label: {
-                    Label("Add text", systemImage: "character.textbox")
+                    OverlayPillLabelView(title: String(localized: "Add text"), image: "character.textbox")
                 }
-            } header: {
-                Text("Layers")
-            } footer: {
-                Text("Extra images and text on top of the overlay. Tap one to change it, swipe to delete it.")
+                .buttonStyle(.plain)
+            }
+            .onChange(of: selectedImage) { item in
+                loadPickedImage(item) { data in
+                    model.addOverlayImageLayer(scene: scene, data: data)
+                    selectedImage = nil
+                }
             }
         }
-        .navigationTitle(scene.name)
-        .onAppear {
-            if model.sceneSelector.selectedSceneId != scene.id {
-                model.selectScene(id: scene.id)
+    }
+}
+
+struct OverlayInlineEditorView: View {
+    let model: Model
+    @ObservedObject var scene: SettingsScene
+    let wide: Bool
+
+    var body: some View {
+        let frame = model.widgetsInScene(scene).first { $0.type == .bhoomiBranding }
+        let layout = wide ? AnyLayout(HStackLayout(alignment: .top, spacing: 10)) :
+            AnyLayout(VStackLayout(spacing: 10))
+        layout {
+            if let frame {
+                OverlayTextCardView(model: model, branding: frame.bhoomiBranding)
+            }
+            VStack(spacing: 10) {
+                if let frame, frame.bhoomiBranding.style == .frame {
+                    OverlayBackgroundCardView(model: model, widget: frame, branding: frame.bhoomiBranding)
+                }
+                OverlayLayersCardView(model: model, scene: scene)
             }
         }
-        .onDisappear {
-            model.storeSettings()
+    }
+}
+
+struct OverlayPreviewCardView: View {
+    let name: String
+    let selected: Bool
+    @ObservedObject var branding: SettingsWidgetBhoomiBranding
+    let hasFrame: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.white.opacity(0.1))
+                if hasFrame {
+                    VStack(spacing: 0) {
+                        Text(branding.header)
+                            .font(.system(size: 9, weight: .semibold))
+                            .lineLimit(1)
+                            .foregroundStyle(branding.textColorColor)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 6)
+                            .frame(height: 16)
+                            .background(branding.backgroundColorColor)
+                        Spacer(minLength: 0)
+                        if !branding.footer.isEmpty {
+                            Text(branding.footer)
+                                .font(.system(size: 7))
+                                .lineLimit(1)
+                                .foregroundStyle(branding.textColorColor)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 6)
+                                .frame(height: 11)
+                                .background(branding.backgroundColorColor)
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(branding.accentColorColor, lineWidth: 1.5)
+                } else {
+                    Image(systemName: "video")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: 132, height: 74)
+            .overlay(RoundedRectangle(cornerRadius: 13)
+                .stroke(.white, lineWidth: selected ? 2.5 : 0)
+                .padding(-4))
+            Text(name)
+                .font(.caption.weight(selected ? .semibold : .regular))
+                .lineLimit(1)
+                .foregroundStyle(selected ? .white : .secondary)
+                .frame(width: 132, alignment: .leading)
         }
+        .padding(4)
     }
 }

@@ -51,6 +51,25 @@ enum QuickButtonGroup: Int, CaseIterable {
         }
     }
 
+    func image() -> String {
+        switch self {
+        case .capture:
+            "camera.aperture"
+        case .cameraAndSound:
+            "video"
+        case .scenesAndOverlays:
+            "square.3.layers.3d"
+        case .effects:
+            "sparkles"
+        case .chat:
+            "message"
+        case .connectionAndDevices:
+            "antenna.radiowaves.left.and.right"
+        case .screen:
+            "iphone"
+        }
+    }
+
     static let left: [QuickButtonGroup] = [.capture]
     static let right: [QuickButtonGroup] = [.cameraAndSound, .scenesAndOverlays, .effects]
     static let more: [QuickButtonGroup] = [.chat, .connectionAndDevices, .screen]
@@ -199,19 +218,46 @@ struct TiledQuickButtonGroupsView: View {
     let model: Model
     @ObservedObject var quickButtons: QuickButtons
     @ObservedObject var quickButtonsSettings: SettingsQuickButtons
+    @State private var selected: QuickButtonGroup = .capture
+
+    private func groupTile(_ group: QuickButtonGroup, isSelected: Bool) -> some View {
+        Button {
+            selected = group
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: group.image())
+                    .font(.system(size: 17))
+                Text(group.title())
+                    .font(.system(size: 11, weight: .medium))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2, reservesSpace: true)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 4)
+            .padding(.vertical, 8)
+            .foregroundStyle(isSelected ? .black : .white)
+            .background(RoundedRectangle(cornerRadius: 14)
+                .fill(isSelected ? Color.white : Color.white.opacity(0.12)))
+        }
+        .buttonStyle(.plain)
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(QuickButtonGroup.allCases.filter { !buttons(quickButtons, in: $0).isEmpty }, id: \.self) { group in
-                Text(group.title())
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 6)
+        let groups = QuickButtonGroup.allCases.filter { !buttons(quickButtons, in: $0).isEmpty }
+        let shown = groups.contains(selected) ? selected : groups.first
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(groups, id: \.self) { group in
+                    groupTile(group, isSelected: group == shown)
+                }
+            }
+            if let shown {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 8, alignment: .top)],
                           alignment: .leading,
                           spacing: 10)
                 {
-                    ForEach(buttons(quickButtons, in: group)) { button in
+                    ForEach(buttons(quickButtons, in: shown)) { button in
                         QuickButtonsInnerView(
                             model: model,
                             quickButtons: quickButtons,

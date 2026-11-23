@@ -64,48 +64,12 @@ private struct WorkspaceTabsView: View {
     }
 }
 
-private struct WorkspaceScenesView: View {
-    let model: Model
-    @ObservedObject var sceneSelector: SceneSelector
-
-    var body: some View {
-        let scenes = model.enabledScenes
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(Array(scenes.enumerated()), id: \.element.id) { index, scene in
-                    let selected = index == sceneSelector.sceneIndex
-                    Button {
-                        model.selectScene(id: scene.id)
-                    } label: {
-                        Text(scene.name)
-                            .font(.subheadline.weight(selected ? .semibold : .regular))
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                            .foregroundStyle(.white)
-                            .frame(width: 104, height: 52, alignment: .bottomLeading)
-                            .padding(8)
-                            .background(RoundedRectangle(cornerRadius: 14)
-                                .fill(Color.white.opacity(selected ? 0.22 : 0.1)))
-                            .overlay(RoundedRectangle(cornerRadius: 14)
-                                .stroke(.white, lineWidth: selected ? 2 : 0))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 2)
-        }
-        .scrollIndicators(.hidden)
-    }
-}
-
 private struct WorkspaceControlsView: View {
     let model: Model
 
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 8) {
-                WorkspaceScenesView(model: model, sceneSelector: model.sceneSelector)
                 TiledQuickButtonGroupsView(model: model,
                                            quickButtons: model.quickButtons,
                                            quickButtonsSettings: model.database.quickButtonsGeneral)

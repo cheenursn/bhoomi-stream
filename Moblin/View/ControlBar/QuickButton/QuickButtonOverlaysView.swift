@@ -1,42 +1,6 @@
 import PhotosUI
 import SwiftUI
 
-private struct OverlayItemView: View {
-    let model: Model
-    @ObservedObject var scene: SettingsScene
-    let isSelected: Bool
-    let onEdit: () -> Void
-
-    var body: some View {
-        HStack {
-            Button {
-                model.selectScene(id: scene.id)
-            } label: {
-                HStack {
-                    Image(systemName: "checkmark")
-                        .opacity(isSelected ? 1 : 0)
-                        .foregroundStyle(.blue)
-                    Text(scene.name)
-                        .foregroundStyle(.primary)
-                    Spacer()
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-            Button {
-                onEdit()
-            } label: {
-                HStack(spacing: 4) {
-                    Text("Edit")
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.bold())
-                }
-            }
-            .buttonStyle(.borderless)
-        }
-    }
-}
-
 private struct ImageStepItemView: View {
     let model: Model
     let step: SettingsWidget
@@ -206,12 +170,42 @@ private struct NewOverlayView: View {
     }
 }
 
+private struct NewOverlayScreenView: View {
+    let model: Model
+    let database: Database
+    @Environment(\.dismiss) var dismiss
+
+    var body: some View {
+        Form {
+            NewOverlayView(model: model, database: database) { scene in
+                if scene.enabled {
+                    model.selectScene(id: scene.id)
+                }
+                dismiss()
+            }
+        }
+        .navigationTitle("New overlay")
+    }
+}
+
+private struct OverlayLinkPillView: View {
+    let title: String
+    let image: String
+
+    var body: some View {
+        Label(title, systemImage: image)
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(Capsule().fill(Color.white.opacity(0.1)))
+    }
+}
+
 struct QuickButtonOverlaysView: View {
     let model: Model
     @ObservedObject var database: Database
     @ObservedObject var sceneSelector: SceneSelector
-    @State private var editingScene: SettingsScene?
-    @State private var isEditing = false
 
     init(model: Model, database: Database) {
         self.model = model
@@ -219,37 +213,68 @@ struct QuickButtonOverlaysView: View {
         sceneSelector = model.sceneSelector
     }
 
-    private func edit(scene: SettingsScene) {
-        editingScene = scene
-        isEditing = true
+    private func cards(scenes: [SettingsScene]) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(Array(scenes.enumerated()), id: \.element.id) { index, scene in
+                    let frame = model.widgetsInScene(scene).first { $0.type == .bhoomiBranding }
+                    Button {
+                        model.selectScene(id: scene.id)
+                    } label: {
+                        OverlayPreviewCardView(name: scene.name,
+                                               selected: index == sceneSelector.sceneIndex,
+                                               branding: frame?.bhoomiBranding ?? .init(),
+                                               hasFrame: frame != nil)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 12)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private func links() -> some View {
+        HStack(spacing: 8) {
+            NavigationLink {
+                NewOverlayScreenView(model: model, database: database)
+            } label: {
+                OverlayLinkPillView(title: String(localized: "New overlay"), image: "plus")
+            }
+            NavigationLink {
+                Form {
+                    ImageStepsView(model: model, database: database, sceneSelector: sceneSelector)
+                }
+                .navigationTitle("Image steps")
+            } label: {
+                OverlayLinkPillView(title: String(localized: "Image steps"), image: "photo.stack")
+            }
+            Spacer(minLength: 0)
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 12)
     }
 
     var body: some View {
-        Form {
-            Section {
-                ForEach(model.enabledScenes) { scene in
-                    OverlayItemView(model: model,
-                                    scene: scene,
-                                    isSelected: sceneSelector.selectedSceneId == scene.id)
-                    {
-                        edit(scene: scene)
+        let scenes = model.enabledScenes
+        GeometryReader { metrics in
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 12) {
+                    cards(scenes: scenes)
+                    if sceneSelector.sceneIndex < scenes.count {
+                        let scene = scenes[sceneSelector.sceneIndex]
+                        OverlayInlineEditorView(model: model, scene: scene, wide: metrics.size.width > 520)
+                            .id(scene.id)
+                            .padding(.horizontal, 12)
                     }
+                    links()
                 }
-            } footer: {
-                Text("Tap an overlay to show it. Tap Edit to change its text, background and layers.")
+                .padding(.vertical, 12)
             }
-            ImageStepsView(model: model, database: database, sceneSelector: sceneSelector)
-            NewOverlayView(model: model, database: database) { scene in
-                if scene.enabled {
-                    edit(scene: scene)
-                }
-            }
+            .scrollIndicators(.hidden)
         }
-        .navigationTitle("Overlays")
-        .navigationDestination(isPresented: $isEditing) {
-            if let editingScene {
-                OverlayEditView(model: model, scene: editingScene)
-            }
-        }
+        .background(Color.black)
+        .environment(\.colorScheme, .dark)
+        .toolbar(.hidden, for: .navigationBar)
     }
 }
