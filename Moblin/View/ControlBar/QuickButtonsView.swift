@@ -43,7 +43,7 @@ private struct QuickButtonImage: View {
 
     private func iconSize() -> Font {
         if tile {
-            .system(size: 22)
+            .system(size: buttonSize * 0.4)
         } else if quickButtonsSettings.bigButtons {
             .system(size: 20)
         } else {
@@ -446,13 +446,13 @@ struct QuickButtonsInnerView: View {
     }
 
     private func selectedRing() -> some View {
-        RoundedRectangle(cornerRadius: tile ? 16 : size / 2)
+        RoundedRectangle(cornerRadius: tile ? size * 0.3 : size / 2)
             .stroke(.yellow, lineWidth: 2)
             .frame(width: size - 2, height: size - 2)
     }
 
     private func buttonBackground() -> some View {
-        RoundedRectangle(cornerRadius: tile ? 16 : size / 2)
+        RoundedRectangle(cornerRadius: tile ? size * 0.3 : size / 2)
             .fill(tile ? (button.isOn ? workspaceAccentColor : button.backgroundColor == defaultQuickButtonColor ?
                     workspaceSurfaceColor : button.backgroundColor.color()) : button.backgroundColor.color())
     }

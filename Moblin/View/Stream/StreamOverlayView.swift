@@ -224,9 +224,14 @@ struct StreamOverlayView: View {
                                           zoom: model.zoom)
                 }
                 HStack {
-                    Spacer()
+                    if orientation.unfoldedPosture == .tallCameraTop {
+                        Spacer()
+                    }
                     VerticalZoomSliderView(model: model, zoom: model.zoom)
-                        .padding(.trailing, 12)
+                        .padding(.horizontal, 12)
+                    if orientation.unfoldedPosture != .tallCameraTop {
+                        Spacer()
+                    }
                 }
                 .frame(maxHeight: .infinity)
                 if orientation.unfoldedPosture != .tallCameraTop || streamOverlay.showingStatusDetails {

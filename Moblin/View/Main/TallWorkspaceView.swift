@@ -20,7 +20,7 @@ private let workspaceTabs: [WorkspaceTab] = [
     .init(panel: .settings, title: String(localized: "Settings"), image: "gearshape"),
 ]
 
-private func isWorkspaceTab(_ panel: ShowingPanel) -> Bool {
+func isWorkspaceTab(_ panel: ShowingPanel) -> Bool {
     workspaceTabs.contains { $0.panel == panel }
 }
 

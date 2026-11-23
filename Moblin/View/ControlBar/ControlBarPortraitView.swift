@@ -265,5 +265,6 @@ struct ControlBarPortraitView: View {
                   height: controlBarWidth(quickButtons: quickButtons))
             .frame(height: controlBarWidth(quickButtons: quickButtons))
             .controlBarFilter(model: model)
+            .environment(\.quickButtonTile, true)
     }
 }

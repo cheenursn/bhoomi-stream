@@ -121,7 +121,7 @@ private struct QuickButtonsGridView: View {
 private struct GroupSeparatorView: View {
     var body: some View {
         Rectangle()
-            .fill(.secondary)
+            .fill(workspaceSurfaceColor)
             .frame(height: 1)
             .padding(.vertical, 8)
     }
@@ -174,7 +174,7 @@ private struct MoreButtonView: View {
             VStack(spacing: 2) {
                 Image(systemName: showingMore ? "chevron.up" : "ellipsis")
                     .frame(width: controlBarButtonSize, height: controlBarButtonSize)
-                    .background(Circle().fill(Color(white: 0.25)))
+                    .background(RoundedRectangle(cornerRadius: controlBarButtonSize * 0.3).fill(workspaceSurfaceColor))
                     .foregroundStyle(.white)
                 Text(showingMore ? "Less" : "More")
                     .font(.system(size: controlBarQuickButtonNameSize))

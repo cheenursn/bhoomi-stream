@@ -19,11 +19,8 @@ struct SettingsButtonImage: View {
     var body: some View {
         Image(systemName: "gearshape")
             .frame(width: controlBarButtonSize, height: controlBarButtonSize)
-            .overlay(
-                Circle()
-                    .stroke(.secondary)
-            )
+            .background(RoundedRectangle(cornerRadius: controlBarButtonSize * 0.3).fill(workspaceSurfaceColor))
             .foregroundStyle(.white)
-            .contentShape(Circle())
+            .contentShape(Rectangle())
     }
 }

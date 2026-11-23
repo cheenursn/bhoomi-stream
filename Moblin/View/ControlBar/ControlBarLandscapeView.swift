@@ -261,7 +261,7 @@ private struct PageIndicatorView: View {
                 Image(systemName: pages.activePage == page ? "circle.fill" : "circle")
                     .font(.system(size: size))
                     .padding(.bottom, 0)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(pages.activePage == page ? workspaceAccentColor : .white)
                     .onTapGesture {
                         pages.page = page
                         pages.activePage = page
@@ -410,6 +410,7 @@ struct ControlBarLandscapeView: View {
             }
             .frame(width: packedControlBarWidth())
             .controlBarFilter(model: model)
+            .environment(\.quickButtonTile, true)
         } else {
             unpacked
         }
@@ -434,5 +435,6 @@ struct ControlBarLandscapeView: View {
         .padding(.vertical, 0)
         .frame(width: controlBarWidth(quickButtons: quickButtons))
         .controlBarFilter(model: model)
+        .environment(\.quickButtonTile, true)
     }
 }

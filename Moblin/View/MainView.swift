@@ -115,25 +115,29 @@ private struct PanelButtonsView: View {
 struct MenuView: View {
     @EnvironmentObject var model: Model
 
+    private func tall() -> Bool {
+        model.orientation.unfoldedPosture?.isTall == true
+    }
+
     var body: some View {
         switch model.showingPanel {
         case .settings:
             NavigationStack {
                 SettingsView(database: model.database)
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar(.hidden, for: .navigationBar)
+                    .toolbar(tall() ? .hidden : .visible, for: .navigationBar)
             }
         case .bitrate:
             NavigationStack {
                 QuickButtonBitrateView(model: model, database: model.database, stream: model.stream)
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar(.hidden, for: .navigationBar)
+                    .toolbar(tall() ? .hidden : .visible, for: .navigationBar)
             }
         case .mic:
             NavigationStack {
                 QuickButtonMicView(model: model, mics: model.database.mics, modelMic: model.mic)
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar(.hidden, for: .navigationBar)
+                    .toolbar(tall() ? .hidden : .visible, for: .navigationBar)
             }
         case .streamSwitcher:
             NavigationStack {
@@ -143,13 +147,13 @@ struct MenuView: View {
                     model.toggleShowingPanel(type: nil, panel: .none)
                 }
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar(.hidden, for: .navigationBar)
+                .toolbar(tall() ? .hidden : .visible, for: .navigationBar)
             }
         case .overlays:
             NavigationStack {
                 QuickButtonOverlaysView(model: model, database: model.database)
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar(.hidden, for: .navigationBar)
+                    .toolbar(tall() ? .hidden : .visible, for: .navigationBar)
             }
         case .luts:
             NavigationStack {
@@ -601,7 +605,16 @@ struct MainView: View {
     private func panel() -> some View {
         ZStack {
             MenuView()
-                .background(.black)
+                .overlay {
+                    if !isWorkspaceTab(model.showingPanel) {
+                        workspaceBackgroundColor
+                            .blendMode(.plusLighter)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .background(workspaceBackgroundColor)
+                .environment(\.colorScheme, .dark)
+                .tint(workspaceAccentColor)
                 .opacity(model.panelHidden ? 0 : 1)
             if orientation.isPortrait {
                 let backgroundColor = model.panelHidden ? model.showingPanel

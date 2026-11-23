@@ -9,7 +9,7 @@ let sliderWidth = 250.0
 let sliderHeight = 40.0
 let cameraButtonWidth = 70.0
 let pickerBorderColor = Color.gray.opacity(0.3)
-let pickerBackgroundColor = Color.black.opacity(0.4)
+let pickerBackgroundColor = workspaceBackgroundColor.opacity(0.75)
 let pickerLabelMinimumScaleFactor = 0.7
 
 private struct SegmentedPicker<T: Equatable, Content: View, Separator: View>: View {
@@ -37,10 +37,14 @@ private struct SegmentedPicker<T: Equatable, Content: View, Separator: View>: Vi
         self.onLongPress = onLongPress
     }
 
+    private func isGold() -> Bool {
+        selectedColor == defaultSegmentedPickerSelectedColor.color()
+    }
+
     @ViewBuilder func overlay(for item: T) -> some View {
         if item == selectedItem {
             Rectangle()
-                .fill(selectedColor)
+                .fill(isGold() ? workspaceAccentColor : selectedColor)
                 .matchedGeometryEffect(id: "selectedSegmentHighlight", in: selectionAnimation)
         }
     }
@@ -52,6 +56,7 @@ private struct SegmentedPicker<T: Equatable, Content: View, Separator: View>: Vi
                     .overlay(overlay(for: items[index]))
                     .foregroundStyle(.black.opacity(0.1))
                 content(items[index])
+                    .foregroundStyle(items[index] == selectedItem && isGold() ? workspaceOnAccentColor : .white)
                     .contentShape(Rectangle())
             }
             .overlay {
@@ -95,9 +100,9 @@ struct SegmentedHPicker<T: Equatable, Content: View>: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(backgroundColor)
-        .cornerRadius(7)
+        .cornerRadius(12)
         .overlay(
-            RoundedRectangle(cornerRadius: 7)
+            RoundedRectangle(cornerRadius: 12)
                 .stroke(pickerBorderColor)
         )
     }
@@ -129,9 +134,9 @@ struct SegmentedVPicker<T: Equatable, Content: View>: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(backgroundColor)
-        .cornerRadius(7)
+        .cornerRadius(12)
         .overlay(
-            RoundedRectangle(cornerRadius: 7)
+            RoundedRectangle(cornerRadius: 12)
                 .stroke(pickerBorderColor)
         )
     }
