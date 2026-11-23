@@ -104,6 +104,9 @@ class SettingsWidgetBhoomiBranding: Codable, ObservableObject {
     @Published var textColorColor: Color
     var accentColor = defaultColors.accent
     @Published var accentColorColor: Color
+    @Published var backgroundImageId: UUID?
+    @Published var backgroundKeepsCamera = true
+    @Published var backgroundOpacity: Double = 1
 
     init() {
         backgroundColorColor = backgroundColor.color()
@@ -122,6 +125,9 @@ class SettingsWidgetBhoomiBranding: Codable, ObservableObject {
         case backgroundColor
         case textColor
         case accentColor
+        case backgroundImageId
+        case backgroundKeepsCamera
+        case backgroundOpacity
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -136,6 +142,9 @@ class SettingsWidgetBhoomiBranding: Codable, ObservableObject {
         try container.encode(.backgroundColor, backgroundColor)
         try container.encode(.textColor, textColor)
         try container.encode(.accentColor, accentColor)
+        try container.encode(.backgroundImageId, backgroundImageId)
+        try container.encode(.backgroundKeepsCamera, backgroundKeepsCamera)
+        try container.encode(.backgroundOpacity, backgroundOpacity)
     }
 
     required init(from decoder: any Decoder) throws {
@@ -159,6 +168,9 @@ class SettingsWidgetBhoomiBranding: Codable, ObservableObject {
         backgroundColor = container.decode(.backgroundColor, RgbColor.self, Self.defaultColors.background)
         textColor = container.decode(.textColor, RgbColor.self, Self.defaultColors.text)
         accentColor = container.decode(.accentColor, RgbColor.self, Self.defaultColors.accent)
+        backgroundImageId = container.decode(.backgroundImageId, UUID?.self, nil)
+        backgroundKeepsCamera = container.decode(.backgroundKeepsCamera, Bool.self, true)
+        backgroundOpacity = container.decode(.backgroundOpacity, Double.self, 1)
         backgroundColorColor = backgroundColor.color()
         textColorColor = textColor.color()
         accentColorColor = accentColor.color()
@@ -192,6 +204,9 @@ class SettingsWidgetBhoomiBranding: Codable, ObservableObject {
         new.backgroundColorColor = backgroundColorColor
         new.textColorColor = textColorColor
         new.accentColorColor = accentColorColor
+        new.backgroundImageId = backgroundImageId
+        new.backgroundKeepsCamera = backgroundKeepsCamera
+        new.backgroundOpacity = backgroundOpacity
         return new
     }
 

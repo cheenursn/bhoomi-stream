@@ -1,10 +1,13 @@
-import Foundation
+import UIKit
 
 extension Model {
     func resetBhoomiBrandingVideoEffects(widgets: [SettingsWidget]) {
         bhoomiBrandingEffects.removeAll()
         for widget in widgets where widget.type == .bhoomiBranding {
-            let effect = BhoomiBrandingEffect(widget: widget.bhoomiBranding.clone())
+            let background = widget.bhoomiBranding.backgroundImageId
+                .flatMap { imageStorage.tryRead(id: $0) }
+                .flatMap { UIImage(data: $0) }
+            let effect = BhoomiBrandingEffect(widget: widget.bhoomiBranding.clone(), backgroundImage: background)
             effect.effects = widget.getEffects(model: self)
             bhoomiBrandingEffects[widget.id] = effect
         }

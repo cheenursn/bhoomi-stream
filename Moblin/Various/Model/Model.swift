@@ -2088,6 +2088,11 @@ final class Model: NSObject, ObservableObject {
             if database.color.diskLutsPng.contains(where: { $0.id == id }) {
                 used = true
             }
+            if database.widgets.contains(where: {
+                $0.bhoomiBranding.backgroundImageId == id || $0.imageFill.originalImageId == id
+            }) {
+                used = true
+            }
             if database.color.diskLutsCube.contains(where: { $0.id == id }) {
                 used = true
             }

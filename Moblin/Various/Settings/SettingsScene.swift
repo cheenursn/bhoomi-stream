@@ -2583,6 +2583,7 @@ class SettingsWidget: Codable, Identifiable, Equatable, ObservableObject, Named,
     var scene: SettingsWidgetScene = .init()
     var qrCode: SettingsWidgetQrCode = .init()
     var bhoomiBranding: SettingsWidgetBhoomiBranding = .init()
+    var imageFill: SettingsWidgetImageFill = .init()
     var alerts: SettingsWidgetAlerts = .init()
     var videoSource: SettingsWidgetVideoSource = .init()
     var scoreboard: SettingsWidgetScoreboard = .init()
@@ -2618,6 +2619,7 @@ class SettingsWidget: Codable, Identifiable, Equatable, ObservableObject, Named,
         case scene
         case qrCode
         case bhoomiBranding
+        case imageFill
         case alerts
         case videoSource
         case scoreboard
@@ -2680,7 +2682,7 @@ class SettingsWidget: Codable, Identifiable, Equatable, ObservableObject, Named,
         case .pomodoroTimer:
             try container.encode(.pomodoroTimer, pomodoroTimer)
         case .image:
-            break
+            try container.encode(.imageFill, imageFill)
         }
         try container.encode(.enabled, enabled)
         try container.encode(.effects, effects)
@@ -2699,6 +2701,7 @@ class SettingsWidget: Codable, Identifiable, Equatable, ObservableObject, Named,
         scene = container.decode(.scene, SettingsWidgetScene.self, .init())
         qrCode = container.decode(.qrCode, SettingsWidgetQrCode.self, .init())
         bhoomiBranding = container.decode(.bhoomiBranding, SettingsWidgetBhoomiBranding.self, .init())
+        imageFill = container.decode(.imageFill, SettingsWidgetImageFill.self, .init())
         alerts = container.decode(.alerts, SettingsWidgetAlerts.self, .init())
         videoSource = container.decode(.videoSource, SettingsWidgetVideoSource.self, .init())
         scoreboard = container.decode(.scoreboard, SettingsWidgetScoreboard.self, .init())

@@ -4,13 +4,15 @@ import UIKit
 
 final class BhoomiBrandingEffect: VideoEffect, @unchecked Sendable {
     private let widget: SettingsWidgetBhoomiBranding
+    private let backgroundImage: UIImage?
     private var newSceneWidget: SettingsSceneWidget?
     private var sceneWidget: SettingsSceneWidget?
     private var size: CGSize = .zero
     private var cardImage: EffectImageCiImage?
 
-    init(widget: SettingsWidgetBhoomiBranding) {
+    init(widget: SettingsWidgetBhoomiBranding, backgroundImage: UIImage? = nil) {
         self.widget = widget
+        self.backgroundImage = backgroundImage
         super.init()
     }
 
@@ -75,6 +77,14 @@ final class BhoomiBrandingEffect: VideoEffect, @unchecked Sendable {
             let border = (side * 0.012).rounded()
             let topBand = (size.height * 0.12).rounded()
             let bottomBand = (size.height * 0.08).rounded()
+            if let backgroundImage {
+                drawBackground(backgroundImage,
+                               size: size,
+                               border: border,
+                               topBand: topBand,
+                               bottomBand: widget.footer.isEmpty ? 0 : bottomBand,
+                               context: context.cgContext)
+            }
             widget.backgroundColor.uiColor().setFill()
             UIBezierPath(rect: CGRect(x: 0, y: 0, width: size.width, height: topBand)).fill()
             if !widget.footer.isEmpty {
@@ -111,6 +121,35 @@ final class BhoomiBrandingEffect: VideoEffect, @unchecked Sendable {
                          baseSize: bottomBand * 0.45)
             }
         }
+    }
+
+    private func drawBackground(_ image: UIImage,
+                                size: CGSize,
+                                border: Double,
+                                topBand: Double,
+                                bottomBand: Double,
+                                context: CGContext)
+    {
+        context.saveGState()
+        if widget.backgroundKeepsCamera {
+            let path = UIBezierPath(rect: CGRect(origin: .zero, size: size))
+            let hole = CGRect(x: border,
+                              y: topBand,
+                              width: size.width - 2 * border,
+                              height: size.height - topBand - max(bottomBand, border))
+            path.append(UIBezierPath(rect: hole))
+            path.usesEvenOddFillRule = true
+            path.addClip()
+        }
+        let scale = max(size.width / image.size.width, size.height / image.size.height)
+        let drawSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        image.draw(in: CGRect(x: (size.width - drawSize.width) / 2,
+                              y: (size.height - drawSize.height) / 2,
+                              width: drawSize.width,
+                              height: drawSize.height),
+                   blendMode: .normal,
+                   alpha: widget.backgroundOpacity)
+        context.restoreGState()
     }
 
     private func drawLine(_ text: String,

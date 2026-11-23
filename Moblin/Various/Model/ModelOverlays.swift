@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 func deepCopyWidget(_ widget: SettingsWidget) -> SettingsWidget {
     let data = try! JSONEncoder().encode(widget)
@@ -22,12 +22,33 @@ func copySceneWithWidgets(database: Database, scene: SettingsScene, name: String
         }
         let copy = deepCopyWidget(widget)
         copy.name = makeUniqueName(name: "\(newScene.name) \(widget.name)", existingNames: database.widgets)
+        copyLayerImages(from: widget, to: copy)
         database.widgets.append(copy)
         copiedWidgetIds[widget.id] = copy.id
         sceneWidget.widgetId = copy.id
     }
     database.scenes.append(newScene)
     return newScene
+}
+
+private let overlayImageStorage = ImageStorage()
+
+private func copyLayerImages(from widget: SettingsWidget, to copy: SettingsWidget) {
+    if widget.type == .image, let data = overlayImageStorage.tryRead(id: widget.id) {
+        overlayImageStorage.write(id: copy.id, data: data)
+    }
+    if let imageId = widget.imageFill.originalImageId, let data = overlayImageStorage.tryRead(id: imageId) {
+        let newId = UUID()
+        overlayImageStorage.write(id: newId, data: data)
+        copy.imageFill.originalImageId = newId
+    }
+    if let imageId = widget.bhoomiBranding.backgroundImageId,
+       let data = overlayImageStorage.tryRead(id: imageId)
+    {
+        let newId = UUID()
+        overlayImageStorage.write(id: newId, data: data)
+        copy.bhoomiBranding.backgroundImageId = newId
+    }
 }
 
 func imageSteps(database: Database) -> [SettingsWidget] {
@@ -160,5 +181,155 @@ extension Model {
 
     func widgetsInScene(_ scene: SettingsScene) -> [SettingsWidget] {
         scene.widgets.compactMap { database.findWidget(id: $0.widgetId) }
+    }
+
+    func overlayLayers(_ scene: SettingsScene) -> [(SettingsSceneWidget, SettingsWidget)] {
+        scene.widgets.compactMap { sceneWidget in
+            guard let widget = database.findWidget(id: sceneWidget.widgetId),
+                  [.image, .text].contains(widget.type), !widget.imageStep
+            else {
+                return nil
+            }
+            return (sceneWidget, widget)
+        }
+    }
+
+    private func addOverlayLayer(_ widget: SettingsWidget, scene: SettingsScene, size: Double) {
+        database.widgets.append(widget)
+        let sceneWidget = SettingsSceneWidget(widget: widget)
+        sceneWidget.layout.alignment = .center
+        sceneWidget.layout.x = 0
+        sceneWidget.layout.y = 0
+        sceneWidget.layout.size = size
+        sceneWidget.layout.updateXString()
+        sceneWidget.layout.updateYString()
+        sceneWidget.layout.updateSizeString()
+        scene.widgets.append(sceneWidget)
+        resetSelectedScene(changeScene: false, attachCamera: false)
+        storeSettings()
+    }
+
+    func addOverlayImageLayer(scene: SettingsScene, data: Data) {
+        let widget = SettingsWidget(name: makeUniqueName(name: String(localized: "Image"),
+                                                         existingNames: database.widgets))
+        widget.type = .image
+        imageStorage.write(id: widget.id, data: data)
+        addOverlayLayer(widget, scene: scene, size: 30)
+    }
+
+    func addOverlayTextLayer(scene: SettingsScene) {
+        let widget = SettingsWidget(name: makeUniqueName(name: String(localized: "Text"),
+                                                         existingNames: database.widgets))
+        widget.type = .text
+        widget.text.formatString = String(localized: "Your text")
+        widget.text.fontSize = 50
+        widget.text.fontSizeFloat = 50
+        addOverlayLayer(widget, scene: scene, size: 100)
+        textWidgetTextChanged(widget: widget)
+    }
+
+    func deleteOverlayLayer(scene: SettingsScene, sceneWidget: SettingsSceneWidget) {
+        let widgetId = sceneWidget.widgetId
+        scene.widgets.removeAll { $0 === sceneWidget }
+        let stillUsed = database.scenes.contains { $0.widgets.contains { $0.widgetId == widgetId } }
+        if !stillUsed {
+            if let originalImageId = database.findWidget(id: widgetId)?.imageFill.originalImageId {
+                imageStorage.remove(id: originalImageId)
+            }
+            database.widgets.removeAll { $0.id == widgetId }
+            imageStorage.remove(id: widgetId)
+        }
+        resetSelectedScene(changeScene: false, attachCamera: false)
+        storeSettings()
+    }
+
+    private func renderOverlayImageFill(widget: SettingsWidget) {
+        let canvasSize = media.getCanvasSize()
+        guard let originalImageId = widget.imageFill.originalImageId,
+              let data = imageStorage.tryRead(id: originalImageId),
+              let image = UIImage(data: data),
+              image.size.width > 0, image.size.height > 0,
+              canvasSize.width > 0, canvasSize.height > 0
+        else {
+            return
+        }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let filled = UIGraphicsImageRenderer(size: canvasSize, format: format).pngData { _ in
+            image.draw(in: widget.imageFill.drawRect(imageSize: image.size, frameSize: canvasSize))
+        }
+        imageStorage.write(id: widget.id, data: filled)
+    }
+
+    func fillOverlayWithImageLayer(scene: SettingsScene, sceneWidget: SettingsSceneWidget, widget: SettingsWidget) {
+        if widget.imageFill.originalImageId == nil, let data = imageStorage.tryRead(id: widget.id) {
+            let id = UUID()
+            imageStorage.write(id: id, data: data)
+            widget.imageFill.originalImageId = id
+        }
+        renderOverlayImageFill(widget: widget)
+        sceneWidget.layout.alignment = .center
+        sceneWidget.layout.x = 0
+        sceneWidget.layout.y = 0
+        sceneWidget.layout.size = 100
+        sceneWidget.layout.updateXString()
+        sceneWidget.layout.updateYString()
+        sceneWidget.layout.updateSizeString()
+        scene.widgets.removeAll { $0 === sceneWidget }
+        scene.widgets.insert(sceneWidget, at: 0)
+        resetSelectedScene(changeScene: false, attachCamera: false)
+        storeSettings()
+    }
+
+    func stopFillingOverlayWithImageLayer(sceneWidget: SettingsSceneWidget, widget: SettingsWidget) {
+        guard let originalImageId = widget.imageFill.originalImageId else {
+            return
+        }
+        if let data = imageStorage.tryRead(id: originalImageId) {
+            imageStorage.write(id: widget.id, data: data)
+        }
+        imageStorage.remove(id: originalImageId)
+        widget.imageFill.originalImageId = nil
+        widget.imageFill.zoom = 1
+        widget.imageFill.panX = 0
+        widget.imageFill.panY = 0
+        sceneWidget.layout.size = 30
+        sceneWidget.layout.updateSizeString()
+        resetSelectedScene(changeScene: false, attachCamera: false)
+        storeSettings()
+    }
+
+    func overlayImageFillChanged(widget: SettingsWidget) {
+        renderOverlayImageFill(widget: widget)
+        resetSelectedScene(changeScene: false, attachCamera: false)
+        storeSettings()
+    }
+
+    func replaceOverlayLayerImage(widget: SettingsWidget, data: Data) {
+        if let originalImageId = widget.imageFill.originalImageId {
+            imageStorage.write(id: originalImageId, data: data)
+            widget.imageFill.zoom = 1
+            widget.imageFill.panX = 0
+            widget.imageFill.panY = 0
+            renderOverlayImageFill(widget: widget)
+        } else {
+            imageStorage.write(id: widget.id, data: data)
+        }
+        resetSelectedScene(changeScene: false, attachCamera: false)
+        storeSettings()
+    }
+
+    func setOverlayBackgroundImage(widget: SettingsWidget, data: Data?) {
+        if let old = widget.bhoomiBranding.backgroundImageId {
+            imageStorage.remove(id: old)
+            widget.bhoomiBranding.backgroundImageId = nil
+        }
+        if let data {
+            let id = UUID()
+            imageStorage.write(id: id, data: data)
+            widget.bhoomiBranding.backgroundImageId = id
+        }
+        resetSelectedScene(changeScene: false, attachCamera: false)
+        storeSettings()
     }
 }
