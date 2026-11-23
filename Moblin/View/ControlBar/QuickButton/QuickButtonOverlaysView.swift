@@ -273,8 +273,7 @@ struct QuickButtonOverlaysView: View {
             }
             .scrollIndicators(.hidden)
         }
-        .background(Color.black)
-        .environment(\.colorScheme, .dark)
-        .toolbar(.hidden, for: .navigationBar)
+        .workspacePanel()
+        .navigationTitle("Overlays")
     }
 }

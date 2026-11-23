@@ -70,7 +70,12 @@ private struct AudioBarView: View {
                     }
                 }
             }
-            .padding(.vertical, 2)
+            .frame(width: CGFloat(-zeroThresholdDb * barWidthPerDb) * scale,
+                   height: barHeight * scale,
+                   alignment: .trailing)
+            .overlay(Rectangle().stroke(Color.white.opacity(0.8), lineWidth: 1))
+            .padding(.vertical, 3)
+            .padding(.horizontal, 1)
         }
     }
 }

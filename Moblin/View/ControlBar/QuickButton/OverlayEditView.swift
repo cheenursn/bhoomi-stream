@@ -370,39 +370,6 @@ private struct OverlayLayerEditView: View {
     }
 }
 
-private struct OverlayCardView<Content: View>: View {
-    let title: String
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-            content()
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.white.opacity(0.07)))
-    }
-}
-
-private struct OverlayPillLabelView: View {
-    let title: String
-    let image: String
-
-    var body: some View {
-        Label(title, systemImage: image)
-            .font(.subheadline.weight(.medium))
-            .lineLimit(1)
-            .foregroundStyle(.white)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.1)))
-    }
-}
-
 private struct OverlayTextCardView: View {
     let model: Model
     @ObservedObject var branding: SettingsWidgetBhoomiBranding
@@ -413,7 +380,7 @@ private struct OverlayTextCardView: View {
     }
 
     var body: some View {
-        OverlayCardView(title: String(localized: "Title and footer")) {
+        WorkspaceCardView(title: String(localized: "Title and footer")) {
             OverlayCommitTextFieldView(title: String(localized: "Title"), value: branding.header) {
                 branding.header = $0
                 update()
@@ -447,7 +414,7 @@ private struct OverlayTextCardView: View {
                 }
                 .navigationTitle("Logo and fonts")
             } label: {
-                OverlayPillLabelView(title: String(localized: "Logo and fonts"), image: "textformat.size")
+                WorkspacePillLabelView(title: String(localized: "Logo and fonts"), image: "textformat.size")
             }
             .buttonStyle(.plain)
         }
@@ -473,7 +440,7 @@ private struct OverlayBackgroundCardView: View {
     }
 
     var body: some View {
-        OverlayCardView(title: String(localized: "Background")) {
+        WorkspaceCardView(title: String(localized: "Background")) {
             let thumbnail = thumbnail
             HStack(spacing: 10) {
                 if let thumbnail {
@@ -484,7 +451,7 @@ private struct OverlayBackgroundCardView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
                 PhotosPicker(selection: $selectedImage, matching: .images) {
-                    OverlayPillLabelView(title: thumbnail == nil ? String(localized: "Choose image") :
+                    WorkspacePillLabelView(title: thumbnail == nil ? String(localized: "Choose image") :
                         String(localized: "Change"),
                         image: "photo.on.rectangle")
                 }
@@ -579,7 +546,7 @@ private struct OverlayLayersCardView: View {
     @State private var selectedImage: PhotosPickerItem?
 
     var body: some View {
-        OverlayCardView(title: String(localized: "Layers")) {
+        WorkspaceCardView(title: String(localized: "Layers")) {
             ForEach(model.overlayLayers(scene), id: \.0.id) { sceneWidget, widget in
                 NavigationLink {
                     OverlayLayerEditView(model: model,
@@ -595,13 +562,13 @@ private struct OverlayLayersCardView: View {
             }
             HStack(spacing: 8) {
                 PhotosPicker(selection: $selectedImage, matching: .images) {
-                    OverlayPillLabelView(title: String(localized: "Add image"), image: "photo.badge.plus")
+                    WorkspacePillLabelView(title: String(localized: "Add image"), image: "photo.badge.plus")
                 }
                 .buttonStyle(.plain)
                 Button {
                     model.addOverlayTextLayer(scene: scene)
                 } label: {
-                    OverlayPillLabelView(title: String(localized: "Add text"), image: "character.textbox")
+                    WorkspacePillLabelView(title: String(localized: "Add text"), image: "character.textbox")
                 }
                 .buttonStyle(.plain)
             }

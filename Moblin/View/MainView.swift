@@ -126,11 +126,13 @@ struct MenuView: View {
             NavigationStack {
                 QuickButtonBitrateView(model: model, database: model.database, stream: model.stream)
                     .navigationBarTitleDisplayMode(.inline)
+                    .toolbar(.hidden, for: .navigationBar)
             }
         case .mic:
             NavigationStack {
                 QuickButtonMicView(model: model, mics: model.database.mics, modelMic: model.mic)
                     .navigationBarTitleDisplayMode(.inline)
+                    .toolbar(.hidden, for: .navigationBar)
             }
         case .streamSwitcher:
             NavigationStack {
@@ -140,11 +142,13 @@ struct MenuView: View {
                     model.toggleShowingPanel(type: nil, panel: .none)
                 }
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbar(.hidden, for: .navigationBar)
             }
         case .overlays:
             NavigationStack {
                 QuickButtonOverlaysView(model: model, database: model.database)
                     .navigationBarTitleDisplayMode(.inline)
+                    .toolbar(.hidden, for: .navigationBar)
             }
         case .luts:
             NavigationStack {

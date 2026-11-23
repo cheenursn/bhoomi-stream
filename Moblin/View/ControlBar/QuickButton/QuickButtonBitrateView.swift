@@ -2,10 +2,24 @@ import SwiftUI
 
 private struct BitratePresetView: View {
     @ObservedObject var preset: SettingsBitratePreset
+    let selected: Bool
+    let onSelected: () -> Void
 
     var body: some View {
-        Text(formatBytesPerSecond(speed: Int64(preset.bitrate)))
-            .tag(preset.bitrate)
+        Button {
+            onSelected()
+        } label: {
+            Text(formatBytesPerSecond(speed: Int64(preset.bitrate)))
+                .font(.subheadline.weight(.medium))
+                .monospacedDigit()
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .foregroundStyle(selected ? .black : .white)
+                .background(RoundedRectangle(cornerRadius: 12)
+                    .fill(selected ? Color.white : Color.white.opacity(0.1)))
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -15,29 +29,33 @@ struct QuickButtonBitrateView: View {
     @ObservedObject var stream: SettingsStream
 
     var body: some View {
-        Form {
-            if stream !== fallbackStream {
-                Section {
-                    Picker("", selection: $stream.bitrate) {
-                        ForEach(database.bitratePresets) { preset in
-                            BitratePresetView(preset: preset)
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: 12) {
+                if stream !== fallbackStream {
+                    WorkspaceCardView(title: String(localized: "Bitrate")) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
+                            ForEach(database.bitratePresets) { preset in
+                                BitratePresetView(preset: preset, selected: preset.bitrate == stream.bitrate) {
+                                    stream.bitrate = preset.bitrate
+                                    model.setBitrate(bitrate: preset.bitrate)
+                                }
+                            }
                         }
                     }
-                    .onChange(of: stream.bitrate) { bitrate in
-                        model.setBitrate(bitrate: bitrate)
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
                 }
-            }
-            ShortcutSectionView {
                 NavigationLink {
                     BitratePresetsSettingsView(database: model.database)
                 } label: {
-                    Label("Bitrate presets", systemImage: "dot.radiowaves.left.and.right")
+                    WorkspacePillLabelView(title: String(localized: "Bitrate presets"),
+                                           image: "slider.horizontal.3",
+                                           fullWidth: false)
                 }
+                .buttonStyle(.plain)
             }
+            .padding(12)
         }
+        .scrollIndicators(.hidden)
+        .workspacePanel()
         .navigationTitle("Bitrate")
     }
 }

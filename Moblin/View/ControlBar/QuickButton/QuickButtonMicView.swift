@@ -26,7 +26,7 @@ private struct QuickButtonMicMicView: View {
     }
 }
 
-struct QuickButtonMicView: View {
+private struct QuickButtonMicOrderView: View {
     let model: Model
     @ObservedObject var mics: SettingsMics
     @ObservedObject var modelMic: Mic
@@ -56,14 +56,76 @@ struct QuickButtonMicView: View {
                     SwipeLeftToDeleteHelpView(kind: String(localized: "a mic"))
                 }
             }
-            if false {
-                Section {
-                    Toggle("Auto switch", isOn: $mics.autoSwitch)
-                } footer: {
-                    Text("Automatically switch to highest priority mic when plugged in.")
+        }
+        .navigationTitle("Mic order")
+    }
+}
+
+private struct QuickButtonMicCardRowView: View {
+    let model: Model
+    @ObservedObject var mic: SettingsMicsMic
+    @ObservedObject var modelMic: Mic
+
+    var body: some View {
+        let selected = mic == modelMic.current
+        Button {
+            if mic.connected {
+                model.manualSelectMicById(id: mic.id)
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: mic.connected ? "microphone" : "microphone.slash")
+                    .frame(width: 24)
+                Text(mic.name)
+                    .font(.subheadline.weight(selected ? .semibold : .regular))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if selected {
+                    Image(systemName: "checkmark")
+                        .font(.subheadline.weight(.bold))
+                } else if !mic.connected {
+                    Text("Not connected")
+                        .font(.caption)
                 }
             }
+            .foregroundStyle(selected ? .black : mic.connected ? .white : .secondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 11)
+            .background(RoundedRectangle(cornerRadius: 12)
+                .fill(selected ? Color.white : Color.white.opacity(0.08)))
         }
+        .buttonStyle(.plain)
+    }
+}
+
+struct QuickButtonMicView: View {
+    let model: Model
+    @ObservedObject var mics: SettingsMics
+    @ObservedObject var modelMic: Mic
+
+    var body: some View {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: 12) {
+                WorkspaceCardView(title: String(localized: "Microphone")) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 8)], spacing: 8) {
+                        ForEach(mics.mics) { mic in
+                            QuickButtonMicCardRowView(model: model, mic: mic, modelMic: modelMic)
+                        }
+                    }
+                }
+                NavigationLink {
+                    QuickButtonMicOrderView(model: model, mics: mics, modelMic: modelMic)
+                } label: {
+                    WorkspacePillLabelView(title: String(localized: "Reorder or remove mics"),
+                                           image: "arrow.up.arrow.down",
+                                           fullWidth: false)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(12)
+        }
+        .scrollIndicators(.hidden)
+        .workspacePanel()
         .navigationTitle("Mic")
     }
 }

@@ -144,36 +144,45 @@ private struct YouTubeStreamRowView: View {
     let onGoLive: () -> Void
 
     var body: some View {
-        HStack {
+        HStack(spacing: 10) {
             NavigationLink {
                 YouTubeStreamEditView(database: database, stream: stream)
             } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(stream.name)
-                            .font(.headline)
-                        if stream.enabled {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(.green)
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Text(stream.name)
+                                .font(.headline)
+                                .lineLimit(1)
+                            if stream.enabled {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(.green)
+                                    .font(.caption)
+                            }
+                        }
+                        Text(qualityText(stream))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        if youTubeStreamKey(stream).isEmpty {
+                            Text("No stream key")
                                 .font(.caption)
+                                .foregroundStyle(.red)
                         }
                     }
-                    Text(qualityText(stream))
-                        .font(.caption)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
                         .foregroundStyle(.secondary)
-                    if youTubeStreamKey(stream).isEmpty {
-                        Text("No stream key")
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                    }
                 }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             if model.isLive, stream.enabled {
                 Text("LIVE")
                     .font(.caption.bold())
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
                     .background(Capsule().fill(.red))
             } else {
                 Button {
@@ -182,15 +191,19 @@ private struct YouTubeStreamRowView: View {
                     Text("Go live")
                         .font(.subheadline.bold())
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
                         .background(Capsule().fill(.red))
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.plain)
                 .disabled(model.isLive || youTubeStreamKey(stream).isEmpty)
                 .opacity(model.isLive ? 0.4 : 1)
             }
         }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.08)))
     }
 }
 
@@ -315,11 +328,11 @@ struct YouTubeStreamsView: View {
     let onGoLive: () -> Void
 
     var body: some View {
-        Form {
-            YouTubeAccountView(database: database, account: model.youTubeAccount)
-            Section {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: 10) {
                 if database.streams.isEmpty {
                     Text("No streams yet. Tap Add YouTube stream below.")
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(database.streams) { stream in
@@ -327,29 +340,36 @@ struct YouTubeStreamsView: View {
                         model.goLive(stream: stream)
                         onGoLive()
                     }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        if !(stream.enabled && (model.isLive || model.isRecording)) {
-                            SwipeLeftToDeleteButtonView {
-                                model.deleteStream(stream)
-                            }
+                }
+                HStack(spacing: 8) {
+                    Button {
+                        model.resetWizard()
+                        createStreamWizard.presentingYouTube = true
+                    } label: {
+                        WorkspacePillLabelView(title: String(localized: "Add YouTube stream"),
+                                               image: "plus",
+                                               fullWidth: false)
+                    }
+                    .disabled(model.isLive || model.isRecording)
+                    NavigationLink {
+                        Form {
+                            YouTubeAccountView(database: database, account: model.youTubeAccount)
                         }
+                        .navigationTitle("YouTube account")
+                    } label: {
+                        WorkspacePillLabelView(title: database.youTubeAccountHandle.isEmpty ?
+                            String(localized: "YouTube account") : database.youTubeAccountHandle,
+                            image: "person.crop.circle",
+                            fullWidth: false)
                     }
                 }
-            } header: {
-                Text("Streams")
-            } footer: {
-                Text("Tap Go live to start streaming. Tap a stream to change its name, key, quality, title, visibility, thumbnail and schedule.")
+                .buttonStyle(.plain)
+                .padding(.top, 2)
             }
-            Section {
-                Button {
-                    model.resetWizard()
-                    createStreamWizard.presentingYouTube = true
-                } label: {
-                    Label("Add YouTube stream", systemImage: "plus.circle.fill")
-                }
-                .disabled(model.isLive || model.isRecording)
-            }
+            .padding(12)
         }
+        .scrollIndicators(.hidden)
+        .workspacePanel()
         .navigationTitle("YouTube streams")
         .sheet(isPresented: $createStreamWizard.presentingYouTube) {
             NavigationStack {
