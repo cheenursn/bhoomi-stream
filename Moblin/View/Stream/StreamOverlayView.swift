@@ -229,10 +229,12 @@ struct StreamOverlayView: View {
                         .padding(.trailing, 12)
                 }
                 .frame(maxHeight: .infinity)
-                HStack {
-                    LeftOverlayView(model: model, database: model.database)
-                        .padding(.leading, leadingPadding())
-                    Spacer()
+                if orientation.unfoldedPosture != .tallCameraTop || streamOverlay.showingStatusDetails {
+                    HStack {
+                        LeftOverlayView(model: model, database: model.database)
+                            .padding(.leading, leadingPadding())
+                        Spacer()
+                    }
                 }
                 HStack {
                     Spacer()

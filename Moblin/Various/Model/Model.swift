@@ -364,6 +364,7 @@ class StreamOverlay: ObservableObject {
     @Published var showingBeauty = false
     @Published var showingVideoPreview = false
     @Published var isTorchOn = false
+    @Published var showingStatusDetails = false
 }
 
 @MainActor

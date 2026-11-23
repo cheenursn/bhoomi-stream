@@ -3,7 +3,19 @@ import SwiftUI
 
 let controlBarPages = 5
 
+private struct QuickButtonTileKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var quickButtonTile: Bool {
+        get { self[QuickButtonTileKey.self] }
+        set { self[QuickButtonTileKey.self] = newValue }
+    }
+}
+
 private struct QuickButtonImage: View {
+    @Environment(\.quickButtonTile) var tile
     let model: Model
     @ObservedObject var quickButtonsSettings: SettingsQuickButtons
     @ObservedObject var button: SettingsQuickButton
@@ -22,13 +34,17 @@ private struct QuickButtonImage: View {
     private func foregroundColor() -> Color {
         if hideImage {
             .clear
+        } else if tile, button.isOn {
+            .black
         } else {
             .white
         }
     }
 
     private func iconSize() -> Font {
-        if quickButtonsSettings.bigButtons {
+        if tile {
+            .system(size: 22)
+        } else if quickButtonsSettings.bigButtons {
             .system(size: 20)
         } else {
             .body
@@ -51,7 +67,7 @@ private struct QuickButtonImage: View {
     var body: some View {
         let image = image()
         ZStack {
-            if button.isOn {
+            if button.isOn, !tile {
                 image.overlay(onRing())
             } else {
                 image
@@ -138,6 +154,7 @@ private struct ButtonTextOverlayView: View {
 }
 
 struct QuickButtonsInnerView: View {
+    @Environment(\.quickButtonTile) var tile
     let model: Model
     @ObservedObject var quickButtons: QuickButtons
     @ObservedObject var quickButtonsSettings: SettingsQuickButtons
@@ -429,9 +446,14 @@ struct QuickButtonsInnerView: View {
     }
 
     private func selectedRing() -> some View {
-        Circle()
+        RoundedRectangle(cornerRadius: tile ? 16 : size / 2)
             .stroke(.yellow, lineWidth: 2)
             .frame(width: size - 2, height: size - 2)
+    }
+
+    private func buttonBackground() -> some View {
+        RoundedRectangle(cornerRadius: tile ? 16 : size / 2)
+            .fill(tile && button.isOn ? Color.white : button.backgroundColor.color())
     }
 
     private func isPresentingDialog() -> Bool {
@@ -1118,10 +1140,10 @@ struct QuickButtonsInnerView: View {
                 } else if button.type == quickButtons.selectedButtonType {
                     buttonView
                         .overlay(selectedRing())
-                        .background(Circle().fill(button.backgroundColor.color()))
+                        .background(buttonBackground())
                 } else {
                     buttonView
-                        .background(Circle().fill(button.backgroundColor.color()))
+                        .background(buttonBackground())
                 }
             }
             if quickButtonsSettings.showName, !orientation.isPortrait || orientation.unfoldedPosture != nil {

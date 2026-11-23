@@ -112,7 +112,7 @@ private struct PanelButtonsView: View {
     }
 }
 
-private struct MenuView: View {
+struct MenuView: View {
     @EnvironmentObject var model: Model
 
     var body: some View {
@@ -623,7 +623,7 @@ struct MainView: View {
         return ZStack(alignment: .trailing) {
             streamArea()
                 .padding(.trailing, streamAreaTrailingPadding(panelWidth: panelWidth))
-            if model.showingPanel != .none {
+            if model.showingPanel != .none, !isTall() {
                 panel()
                     .frame(width: orientation.isPortrait ? nil : panelWidth)
                     .clipped()
@@ -631,8 +631,8 @@ struct MainView: View {
         }
     }
 
-    private func panelCoversTallControlBar() -> Bool {
-        orientation.unfoldedPosture?.isTall == true && model.showingPanel != .none && !model.panelHidden
+    private func isTall() -> Bool {
+        orientation.unfoldedPosture?.isTall == true
     }
 
     private func main() -> some View {
@@ -640,8 +640,9 @@ struct MainView: View {
             AnyLayout(HStackLayout(spacing: 0))
         return layout {
             streamAndPanel()
-            if panelCoversTallControlBar() {
-                EmptyView()
+            if isTall() {
+                TallWorkspaceView(model: model)
+                    .frame(height: model.tallControlBarHeight())
             } else if orientation.isPortrait {
                 ControlBarPortraitView(model: model, quickButtons: quickButtons, orientation: orientation)
             } else {
@@ -672,7 +673,7 @@ struct MainView: View {
     }
 
     private func safeAreaRegionsToIgnore() -> SafeAreaRegions {
-        if orientation.isPortrait, model.showingPanel != .none, !model.panelHidden {
+        if orientation.isPortrait, model.showingPanel != .none, !model.panelHidden, !isTall() {
             .keyboard
         } else {
             []
@@ -694,6 +695,19 @@ struct MainView: View {
                         stealthMode: model.stealthMode,
                         orientation: orientation
                     )
+                }
+                if isTall() {
+                    GeometryReader { metrics in
+                        TallStatusPillView(model: model,
+                                           streamOverlay: model.streamOverlay,
+                                           uptime: model.streamUptime,
+                                           bitrate: model.bitrate,
+                                           status: model.statusTopLeft,
+                                           stream: model.stream)
+                            .frame(height: metrics.safeAreaInsets.top)
+                            .padding(.leading, 14)
+                            .offset(y: -metrics.safeAreaInsets.top)
+                    }
                 }
                 if model.lockScreen {
                     LockScreenView(model: model)

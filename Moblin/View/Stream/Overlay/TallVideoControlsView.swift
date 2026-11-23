@@ -1,27 +1,5 @@
 import SwiftUI
 
-struct TallRightColumnView: View {
-    let model: Model
-    let database: Database
-    @ObservedObject var show: SettingsShow
-    @ObservedObject var zoom: Zoom
-    let width: CGFloat
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Spacer(minLength: 0)
-            if show.zoomPresets, zoom.hasZoom {
-                StreamOverlayRightZoomPresetSelctorView(model: model, zoom: zoom, width: width)
-            }
-            StreamOverlayRightSceneVSelectorView(database: database,
-                                                 sceneSelector: model.sceneSelector,
-                                                 width: width,
-                                                 segmentWidth: width - 10)
-        }
-        .frame(width: width)
-    }
-}
-
 private struct TallSliderZoneView: View {
     let model: Model
     @ObservedObject var database: Database

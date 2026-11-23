@@ -32,6 +32,25 @@ enum QuickButtonGroup: Int, CaseIterable {
         }
     }
 
+    func title() -> String {
+        switch self {
+        case .capture:
+            String(localized: "Capture")
+        case .cameraAndSound:
+            String(localized: "Camera and sound")
+        case .scenesAndOverlays:
+            String(localized: "Scenes and overlays")
+        case .effects:
+            String(localized: "Effects")
+        case .chat:
+            String(localized: "Chat")
+        case .connectionAndDevices:
+            String(localized: "Connection and devices")
+        case .screen:
+            String(localized: "Screen")
+        }
+    }
+
     static let left: [QuickButtonGroup] = [.capture]
     static let right: [QuickButtonGroup] = [.cameraAndSound, .scenesAndOverlays, .effects]
     static let more: [QuickButtonGroup] = [.chat, .connectionAndDevices, .screen]
@@ -173,5 +192,40 @@ struct RightGroupedQuickButtonsView: View {
                                       columns: columns)
             }
         }
+    }
+}
+
+struct TiledQuickButtonGroupsView: View {
+    let model: Model
+    @ObservedObject var quickButtons: QuickButtons
+    @ObservedObject var quickButtonsSettings: SettingsQuickButtons
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(QuickButtonGroup.allCases.filter { !buttons(quickButtons, in: $0).isEmpty }, id: \.self) { group in
+                Text(group.title())
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 6)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 8, alignment: .top)],
+                          alignment: .leading,
+                          spacing: 10)
+                {
+                    ForEach(buttons(quickButtons, in: group)) { button in
+                        QuickButtonsInnerView(
+                            model: model,
+                            quickButtons: quickButtons,
+                            quickButtonsSettings: quickButtonsSettings,
+                            orientation: model.orientation,
+                            button: button,
+                            size: 56,
+                            nameSize: 12,
+                            nameWidth: 72
+                        )
+                    }
+                }
+            }
+        }
+        .environment(\.quickButtonTile, true)
     }
 }
