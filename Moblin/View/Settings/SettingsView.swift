@@ -50,6 +50,7 @@ private struct SettingsItemView: View {
     var body: some View {
         NavigationLink {
             item.destination()
+                .workspaceBack(parent: String(localized: "Settings"), title: item.title)
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: item.image)

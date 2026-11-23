@@ -238,6 +238,7 @@ struct QuickButtonOverlaysView: View {
         HStack(spacing: 8) {
             NavigationLink {
                 NewOverlayScreenView(model: model, database: database)
+                    .workspaceBack(parent: String(localized: "Overlays"), title: String(localized: "New overlay"))
             } label: {
                 OverlayLinkPillView(title: String(localized: "New overlay"), image: "plus")
             }
@@ -246,6 +247,7 @@ struct QuickButtonOverlaysView: View {
                     ImageStepsView(model: model, database: database, sceneSelector: sceneSelector)
                 }
                 .navigationTitle("Image steps")
+                .workspaceBack(parent: String(localized: "Overlays"), title: String(localized: "Image steps"))
             } label: {
                 OverlayLinkPillView(title: String(localized: "Image steps"), image: "photo.stack")
             }

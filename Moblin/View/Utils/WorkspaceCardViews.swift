@@ -46,3 +46,60 @@ extension View {
             .environment(\.colorScheme, .dark)
     }
 }
+
+struct WorkspaceBackBarView: View {
+    let parent: String
+    var title: String = ""
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button {
+                action()
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.left")
+                        .font(.subheadline.weight(.bold))
+                    Text(parent)
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(1)
+                }
+                .foregroundStyle(workspaceOnAccentColor)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Capsule().fill(workspaceAccentColor))
+            }
+            .buttonStyle(.plain)
+            Text(title)
+                .font(.headline)
+                .lineLimit(1)
+                .foregroundStyle(.white)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+    }
+}
+
+private struct WorkspaceBackModifier: ViewModifier {
+    let parent: String
+    let title: String
+    @Environment(\.dismiss) var dismiss
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                WorkspaceBackBarView(parent: parent, title: title) {
+                    dismiss()
+                }
+                .background(workspaceBackgroundColor)
+            }
+    }
+}
+
+extension View {
+    func workspaceBack(parent: String, title: String) -> some View {
+        modifier(WorkspaceBackModifier(parent: parent, title: title))
+    }
+}

@@ -115,6 +115,7 @@ struct QuickButtonMicView: View {
                 }
                 NavigationLink {
                     QuickButtonMicOrderView(model: model, mics: mics, modelMic: modelMic)
+                        .workspaceBack(parent: String(localized: "Mic"), title: String(localized: "Mic order"))
                 } label: {
                     WorkspacePillLabelView(title: String(localized: "Reorder or remove mics"),
                                            image: "arrow.up.arrow.down",

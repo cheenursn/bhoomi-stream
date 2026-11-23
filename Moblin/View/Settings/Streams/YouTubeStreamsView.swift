@@ -147,6 +147,7 @@ private struct YouTubeStreamRowView: View {
         HStack(spacing: 10) {
             NavigationLink {
                 YouTubeStreamEditView(database: database, stream: stream)
+                    .workspaceBack(parent: String(localized: "Streams"), title: stream.name)
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
@@ -356,6 +357,7 @@ struct YouTubeStreamsView: View {
                             YouTubeAccountView(database: database, account: model.youTubeAccount)
                         }
                         .navigationTitle("YouTube account")
+                        .workspaceBack(parent: String(localized: "Streams"), title: String(localized: "YouTube account"))
                     } label: {
                         WorkspacePillLabelView(title: database.youTubeAccountHandle.isEmpty ?
                             String(localized: "YouTube account") : database.youTubeAccountHandle,

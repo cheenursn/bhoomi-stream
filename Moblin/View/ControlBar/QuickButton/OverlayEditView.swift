@@ -413,6 +413,7 @@ private struct OverlayTextCardView: View {
                     }
                 }
                 .navigationTitle("Logo and fonts")
+                .workspaceBack(parent: String(localized: "Overlays"), title: String(localized: "Logo and fonts"))
             } label: {
                 WorkspacePillLabelView(title: String(localized: "Logo and fonts"), image: "textformat.size")
             }
@@ -555,6 +556,9 @@ private struct OverlayLayersCardView: View {
                                          sceneWidget: sceneWidget,
                                          widget: widget,
                                          fill: widget.imageFill)
+                        .workspaceBack(parent: String(localized: "Overlays"),
+                                       title: widget.type == .text ? String(localized: "Text layer") :
+                                           String(localized: "Image layer"))
                 } label: {
                     OverlayLayerRowView(model: model, widget: widget, text: widget.text, fill: widget.imageFill)
                 }

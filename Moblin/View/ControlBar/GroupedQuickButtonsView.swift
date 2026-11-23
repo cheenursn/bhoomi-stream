@@ -218,7 +218,7 @@ struct TiledQuickButtonGroupsView: View {
     let model: Model
     @ObservedObject var quickButtons: QuickButtons
     @ObservedObject var quickButtonsSettings: SettingsQuickButtons
-    @State private var selected: QuickButtonGroup = .capture
+    @Binding var selected: QuickButtonGroup
 
     private func groupTile(_ group: QuickButtonGroup, isSelected: Bool) -> some View {
         Button {

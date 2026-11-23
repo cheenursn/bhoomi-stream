@@ -20,6 +20,10 @@ private let workspaceTabs: [WorkspaceTab] = [
     .init(panel: .settings, title: String(localized: "Settings"), image: "gearshape"),
 ]
 
+private func isWorkspaceTab(_ panel: ShowingPanel) -> Bool {
+    workspaceTabs.contains { $0.panel == panel }
+}
+
 private struct WorkspaceTabsView: View {
     let model: Model
     let showingPanel: ShowingPanel
@@ -57,12 +61,11 @@ private struct WorkspaceTabsView: View {
                 Button {
                     select(tab.panel)
                 } label: {
-                    chip(title: tab.title, image: tab.image, selected: tab.panel == showingPanel)
+                    chip(title: tab.title,
+                         image: tab.image,
+                         selected: tab.panel == (isWorkspaceTab(showingPanel) ? showingPanel : .none))
                 }
                 .buttonStyle(.plain)
-            }
-            if !workspaceTabs.contains(where: { $0.panel == showingPanel }) {
-                chip(title: String(localized: "More"), image: "ellipsis", selected: true)
             }
         }
         .padding(4)
@@ -73,13 +76,15 @@ private struct WorkspaceTabsView: View {
 
 private struct WorkspaceControlsView: View {
     let model: Model
+    @Binding var group: QuickButtonGroup
 
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 8) {
                 TiledQuickButtonGroupsView(model: model,
                                            quickButtons: model.quickButtons,
-                                           quickButtonsSettings: model.database.quickButtonsGeneral)
+                                           quickButtonsSettings: model.database.quickButtonsGeneral,
+                                           selected: $group)
                     .padding(.horizontal, 12)
             }
             .padding(.vertical, 4)
@@ -182,14 +187,22 @@ private struct WorkspaceDockView: View {
 
 struct TallWorkspaceView: View {
     @ObservedObject var model: Model
+    @State private var group: QuickButtonGroup = .capture
 
     var body: some View {
         VStack(spacing: 8) {
             WorkspaceTabsView(model: model, showingPanel: model.showingPanel)
                 .padding(.top, 10)
             if model.showingPanel == .none {
-                WorkspaceControlsView(model: model)
+                WorkspaceControlsView(model: model, group: $group)
             } else {
+                if !isWorkspaceTab(model.showingPanel) {
+                    WorkspaceBackBarView(parent: group.title()) {
+                        model.toggleShowingPanel(type: nil, panel: .none)
+                        model.updateLutsButtonState()
+                        model.updateAutoSceneSwitcherButtonState()
+                    }
+                }
                 MenuView()
                     .clipShape(RoundedRectangle(cornerRadius: 18))
                     .padding(.horizontal, 8)
@@ -201,6 +214,7 @@ struct TallWorkspaceView: View {
         }
         .background(workspaceBackgroundColor)
         .environment(\.colorScheme, .dark)
+        .tint(workspaceAccentColor)
         .controlBarFilter(model: model)
     }
 }

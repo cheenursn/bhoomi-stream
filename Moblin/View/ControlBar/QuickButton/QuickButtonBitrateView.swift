@@ -45,6 +45,7 @@ struct QuickButtonBitrateView: View {
                 }
                 NavigationLink {
                     BitratePresetsSettingsView(database: model.database)
+                        .workspaceBack(parent: String(localized: "Bitrate"), title: String(localized: "Bitrate presets"))
                 } label: {
                     WorkspacePillLabelView(title: String(localized: "Bitrate presets"),
                                            image: "slider.horizontal.3",
