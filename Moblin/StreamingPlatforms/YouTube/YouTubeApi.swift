@@ -16,6 +16,7 @@ struct YouTubeApiLiveBroadcastSnippet: Codable {
 
 struct YouTubeApiLiveBroadcastStatus: Codable {
     let privacyStatus: String
+    let lifeCycleStatus: String?
 
     func visibility() -> YouTubeApiLiveBroadcaseVisibility? {
         YouTubeApiLiveBroadcaseVisibility(rawValue: privacyStatus)
@@ -294,7 +295,7 @@ class YouTubeApi {
             ],
             "contentDetails": [
                 "enableAutoStart": details.autoStart,
-                "enableAutoStop": details.autoStop,
+                "enableAutoStop": false,
                 "enableDvr": details.dvr,
                 "latencyPreference": details.latency.rawValue,
                 "monitorStream": ["enableMonitorStream": false],
@@ -361,6 +362,22 @@ class YouTubeApi {
                 onCompleted(true)
             } else {
                 onCompleted(false)
+            }
+        }
+    }
+
+    func getLiveBroadcast(id: String, onCompleted: @escaping (YouTubeApiLiveBroadcast?) -> Void) {
+        let subPath = makeUrl("liveBroadcasts", [
+            ("part", "snippet,contentDetails,status"),
+            ("id", id),
+        ])
+        doGet(subPath: subPath) {
+            if case let .success(data) = $0,
+               let response = try? JSONDecoder().decode(YouTubeApiLiveBroadcastListResponse.self, from: data)
+            {
+                onCompleted(response.items.first)
+            } else {
+                onCompleted(nil)
             }
         }
     }

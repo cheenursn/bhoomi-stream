@@ -487,6 +487,11 @@ final class Model: NSObject, ObservableObject {
     @Published var showStealthMode = false
     @Published var lockScreen = false
     @Published var isLive = false
+    @Published var streamPaused = false
+    var pausedSceneId: UUID?
+    var pausedWasMuted = false
+    var pauseCardScene: SettingsScene?
+    var pauseCardCameraPosition: SettingsSceneCameraPosition?
     @Published var isRecording = false
     @Published var isPreviewStreaming = false
     @Published var browsers: [Browser] = []

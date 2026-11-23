@@ -116,6 +116,9 @@ extension Model {
     }
 
     func stopStream(stopObsStreamIfEnabled: Bool = true, stopObsRecordingIfEnabled: Bool = true) -> Bool {
+        if streamPaused {
+            resumeStream()
+        }
         setIsLive(value: false)
         updateScreenAutoOff()
         realtimeIrl?.stop()

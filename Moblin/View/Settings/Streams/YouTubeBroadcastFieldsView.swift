@@ -93,7 +93,6 @@ struct YouTubeBroadcastFieldsView: View {
                 }
                 Toggle("DVR (viewers can rewind)", isOn: $details.dvr)
                 Toggle("Auto-start when video arrives", isOn: $details.autoStart)
-                Toggle("Auto-end when video stops", isOn: $details.autoStop)
             } header: {
                 Text("Broadcast options")
             }

@@ -37,7 +37,7 @@ private struct EndButtonView: View {
                     model.sendGoLiveNotification()
                 }
             }
-            .confirmationDialog("", isPresented: $presentingStopConfirm) {
+            .confirmationDialog("", isPresented: $presentingStopConfirm, titleVisibility: .hidden) {
                 if model.stream.obsAutoStopStream, model.stream.obsAutoStopRecording {
                     Button("End but leave OBS streaming and recording") {
                         _ = model.stopStream(stopObsStreamIfEnabled: false, stopObsRecordingIfEnabled: false)
@@ -51,8 +51,23 @@ private struct EndButtonView: View {
                         _ = model.stopStream(stopObsRecordingIfEnabled: false)
                     }
                 }
-                Button("End") {
-                    _ = model.stopStream()
+                if model.stream.youTubeBroadcast.enabled {
+                    Button("End broadcast", role: .destructive) {
+                        model.endYouTubeBroadcast()
+                    }
+                    Button("Disconnect, continue later") {
+                        model.clearPause()
+                        _ = model.stopStream()
+                    }
+                } else {
+                    Button("End") {
+                        model.clearPause()
+                        _ = model.stopStream()
+                    }
+                }
+            } message: {
+                if model.stream.youTubeBroadcast.enabled {
+                    Text("Disconnect keeps the YouTube broadcast open. Go live again on this stream to continue the same video.")
                 }
             }
     }
@@ -87,6 +102,30 @@ private struct GoLiveButtonView: View {
     }
 }
 
+private struct PauseButtonView: View {
+    @EnvironmentObject var model: Model
+
+    var body: some View {
+        Button {
+            if model.streamPaused {
+                model.resumeStream()
+            } else {
+                model.pauseStream()
+            }
+        } label: {
+            Text(model.streamPaused ? String(localized: "Resume") : String(localized: "Pause"))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .foregroundStyle(.white)
+                .frame(minWidth: 60)
+                .padding(5)
+                .background(RoundedRectangle(cornerRadius: 10)
+                    .fill(model.streamPaused ? Color.green.opacity(0.8) : Color(white: 0.3)))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 struct StreamButton: View {
     @EnvironmentObject var model: Model
     @ObservedObject var show: Show
@@ -94,9 +133,12 @@ struct StreamButton: View {
 
     var body: some View {
         if model.isLive {
-            EndButtonView(presentingGoLiveNotificationConfirm: $presentingGoLiveNotificationConfirm)
-                .disabled(show.chatPhone)
-                .opacity(show.chatPhone ? 0.5 : 1)
+            HStack(spacing: 6) {
+                PauseButtonView()
+                EndButtonView(presentingGoLiveNotificationConfirm: $presentingGoLiveNotificationConfirm)
+            }
+            .disabled(show.chatPhone)
+            .opacity(show.chatPhone ? 0.5 : 1)
         } else {
             GoLiveButtonView(database: model.database, createStreamWizard: model.createStreamWizard)
                 .disabled(show.chatPhone)

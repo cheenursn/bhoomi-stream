@@ -15,6 +15,17 @@ extension Model {
             goLiveNow(stream: stream)
             return
         }
+        continueOpenYouTubeBroadcast(stream: stream) { continued in
+            if continued {
+                self.makeToast(title: String(localized: "Continuing your YouTube broadcast"))
+                self.goLiveNow(stream: stream)
+            } else {
+                self.createYouTubeBroadcastAndGoLive(stream: stream, broadcast: broadcast)
+            }
+        }
+    }
+
+    private func createYouTubeBroadcastAndGoLive(stream: SettingsStream, broadcast: YouTubeBroadcastDetails) {
         makeToast(title: String(localized: "Creating YouTube broadcast…"))
         createYouTubeBroadcast(stream: stream, details: broadcast, startNow: true) { error in
             if let error {
