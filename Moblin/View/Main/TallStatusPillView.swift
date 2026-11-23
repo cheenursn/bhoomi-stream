@@ -9,7 +9,7 @@ private struct StatusPillStateView: View {
             .font(.footnote.weight(.semibold))
             .padding(.horizontal, 9)
             .padding(.vertical, 3)
-            .background(Capsule().fill(isLive || isRecording ? Color.red : Color.white.opacity(0.2)))
+            .background(Capsule().fill(isLive || isRecording ? Color.red : Color.white.opacity(0.18)))
     }
 }
 
@@ -61,7 +61,7 @@ struct TallStatusPillView: View {
             .padding(.leading, 6)
             .padding(.trailing, 12)
             .padding(.vertical, 6)
-            .background(Capsule().fill(Color.white.opacity(0.14)))
+            .background(Capsule().fill(workspaceSurfaceColor))
             .frame(maxWidth: 420, alignment: .leading)
         }
         .buttonStyle(.plain)

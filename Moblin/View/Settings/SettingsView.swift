@@ -55,7 +55,7 @@ private struct SettingsItemView: View {
                 Image(systemName: item.image)
                     .font(.system(size: 16))
                     .frame(width: 34, height: 34)
-                    .background(RoundedRectangle(cornerRadius: 9).fill(Color.white.opacity(0.12)))
+                    .background(RoundedRectangle(cornerRadius: 9).fill(workspaceSurfaceColor))
                 Text(item.title)
                     .font(.subheadline)
                     .lineLimit(2)
@@ -64,7 +64,7 @@ private struct SettingsItemView: View {
             }
             .foregroundStyle(.white)
             .padding(8)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.06)))
+            .background(RoundedRectangle(cornerRadius: 12).fill(workspaceSurfaceLowColor))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -287,7 +287,7 @@ struct SettingsView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.1)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(workspaceSurfaceColor))
     }
 
     private func general() -> some View {
@@ -299,10 +299,10 @@ struct SettingsView: View {
             HStack(spacing: 8) {
                 SettingsSaveView(model: model)
                     .padding(.vertical, 9)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.1)))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(workspaceSurfaceColor))
                 SettingsResetView(model: model)
                     .padding(.vertical, 9)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.1)))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(workspaceSurfaceColor))
             }
         }
         .font(.subheadline)

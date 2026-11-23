@@ -35,7 +35,7 @@ private struct QuickButtonImage: View {
         if hideImage {
             .clear
         } else if tile, button.isOn {
-            .black
+            workspaceOnAccentColor
         } else {
             .white
         }
@@ -453,7 +453,8 @@ struct QuickButtonsInnerView: View {
 
     private func buttonBackground() -> some View {
         RoundedRectangle(cornerRadius: tile ? 16 : size / 2)
-            .fill(tile && button.isOn ? Color.white : button.backgroundColor.color())
+            .fill(tile ? (button.isOn ? workspaceAccentColor : button.backgroundColor == defaultQuickButtonColor ?
+                    workspaceSurfaceColor : button.backgroundColor.color()) : button.backgroundColor.color())
     }
 
     private func isPresentingDialog() -> Bool {

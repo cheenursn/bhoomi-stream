@@ -17,6 +17,7 @@ private let workspaceTabs: [WorkspaceTab] = [
     .init(panel: .mic, title: String(localized: "Mic"), image: "music.mic"),
     .init(panel: .streamSwitcher, title: String(localized: "Streams"), image: "dot.radiowaves.left.and.right"),
     .init(panel: .bitrate, title: String(localized: "Bitrate"), image: "speedometer"),
+    .init(panel: .settings, title: String(localized: "Settings"), image: "gearshape"),
 ]
 
 private struct WorkspaceTabsView: View {
@@ -33,34 +34,40 @@ private struct WorkspaceTabsView: View {
     }
 
     private func chip(title: String, image: String, selected: Bool) -> some View {
-        Label(title, systemImage: image)
-            .font(.subheadline.weight(.medium))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .foregroundStyle(selected ? .black : .white)
-            .background(Capsule().fill(selected ? Color.white : Color.white.opacity(0.12)))
+        VStack(spacing: 3) {
+            Image(systemName: image)
+                .font(.system(size: 17))
+                .frame(height: 20)
+            Text(title)
+                .font(.system(size: 11, weight: .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 2)
+        .padding(.vertical, 6)
+        .foregroundStyle(selected ? workspaceOnAccentColor : .white.opacity(0.75))
+        .background(RoundedRectangle(cornerRadius: 13).fill(selected ? workspaceAccentColor : Color.clear))
+        .contentShape(Rectangle())
     }
 
     var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                if !workspaceTabs.contains(where: { $0.panel == showingPanel }) {
-                    chip(title: showingPanel == .settings ? String(localized: "Settings") : String(localized: "More"),
-                         image: showingPanel == .settings ? "gearshape" : "ellipsis",
-                         selected: true)
+        HStack(spacing: 2) {
+            ForEach(workspaceTabs) { tab in
+                Button {
+                    select(tab.panel)
+                } label: {
+                    chip(title: tab.title, image: tab.image, selected: tab.panel == showingPanel)
                 }
-                ForEach(workspaceTabs) { tab in
-                    Button {
-                        select(tab.panel)
-                    } label: {
-                        chip(title: tab.title, image: tab.image, selected: tab.panel == showingPanel)
-                    }
-                    .buttonStyle(.plain)
-                }
+                .buttonStyle(.plain)
             }
-            .padding(.horizontal, 12)
+            if !workspaceTabs.contains(where: { $0.panel == showingPanel }) {
+                chip(title: String(localized: "More"), image: "ellipsis", selected: true)
+            }
         }
-        .scrollIndicators(.hidden)
+        .padding(4)
+        .background(RoundedRectangle(cornerRadius: 17).fill(workspaceSurfaceColor))
+        .padding(.horizontal, 12)
     }
 }
 
@@ -95,7 +102,7 @@ private struct WorkspaceDockButtonView: View {
                 .font(.system(size: 19))
                 .foregroundStyle(tint)
                 .frame(width: 46, height: 46)
-                .background(Circle().fill(Color.white.opacity(0.12)))
+                .background(Circle().fill(workspaceSurfaceColor))
         }
         .buttonStyle(.plain)
     }
@@ -152,7 +159,7 @@ struct TallWorkspaceView: View {
                               show: model.database.show,
                               zoom: model.zoom)
         }
-        .background(.black)
+        .background(workspaceBackgroundColor)
         .environment(\.colorScheme, .dark)
         .controlBarFilter(model: model)
     }

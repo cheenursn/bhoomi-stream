@@ -88,11 +88,11 @@ private struct QuickButtonMicCardRowView: View {
                         .font(.caption)
                 }
             }
-            .foregroundStyle(selected ? .black : mic.connected ? .white : .secondary)
+            .foregroundStyle(selected ? workspaceOnAccentColor : mic.connected ? .white : .secondary)
             .padding(.horizontal, 12)
             .padding(.vertical, 11)
             .background(RoundedRectangle(cornerRadius: 12)
-                .fill(selected ? Color.white : Color.white.opacity(0.08)))
+                .fill(selected ? workspaceAccentColor : workspaceSurfaceLowColor))
         }
         .buttonStyle(.plain)
     }

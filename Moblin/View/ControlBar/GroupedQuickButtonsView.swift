@@ -236,9 +236,9 @@ struct TiledQuickButtonGroupsView: View {
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 4)
             .padding(.vertical, 8)
-            .foregroundStyle(isSelected ? .black : .white)
+            .foregroundStyle(isSelected ? workspaceOnAccentColor : .white)
             .background(RoundedRectangle(cornerRadius: 14)
-                .fill(isSelected ? Color.white : Color.white.opacity(0.12)))
+                .fill(isSelected ? workspaceAccentColor : workspaceSurfaceColor))
         }
         .buttonStyle(.plain)
     }

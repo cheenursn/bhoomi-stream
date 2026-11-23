@@ -198,7 +198,7 @@ private struct OverlayLinkPillView: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
-            .background(Capsule().fill(Color.white.opacity(0.1)))
+            .background(Capsule().fill(workspaceSurfaceColor))
     }
 }
 

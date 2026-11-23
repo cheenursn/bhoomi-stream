@@ -203,7 +203,7 @@ private struct YouTubeStreamRowView: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 16).fill(workspaceSurfaceLowColor))
     }
 }
 

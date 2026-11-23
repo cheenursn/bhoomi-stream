@@ -170,7 +170,7 @@ private struct OverlayCommitTextFieldView: View {
                 .focused($focused)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: 10).fill(workspaceSurfaceLowColor))
                 .onSubmit {
                     commit()
                 }
@@ -465,7 +465,7 @@ private struct OverlayBackgroundCardView: View {
                         Image(systemName: "trash")
                             .foregroundStyle(.red)
                             .frame(width: 40, height: 38)
-                            .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.1)))
+                            .background(RoundedRectangle(cornerRadius: 12).fill(workspaceSurfaceColor))
                     }
                     .buttonStyle(.plain)
                 }
@@ -531,7 +531,7 @@ private struct OverlayLayerRowView: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(workspaceSurfaceLowColor))
         .onAppear {
             if widget.type == .image {
                 thumbnail = model.imageStorage.tryRead(id: widget.id).flatMap { UIImage(data: $0) }
@@ -615,7 +615,7 @@ struct OverlayPreviewCardView: View {
         VStack(alignment: .leading, spacing: 6) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.white.opacity(0.1))
+                    .fill(workspaceSurfaceColor)
                 if hasFrame {
                     VStack(spacing: 0) {
                         Text(branding.header)
@@ -648,7 +648,7 @@ struct OverlayPreviewCardView: View {
             }
             .frame(width: 132, height: 74)
             .overlay(RoundedRectangle(cornerRadius: 13)
-                .stroke(.white, lineWidth: selected ? 2.5 : 0)
+                .stroke(workspaceAccentColor, lineWidth: selected ? 2.5 : 0)
                 .padding(-4))
             Text(name)
                 .font(.caption.weight(selected ? .semibold : .regular))

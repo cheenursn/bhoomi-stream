@@ -15,9 +15,9 @@ private struct BitratePresetView: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .foregroundStyle(selected ? .black : .white)
+                .foregroundStyle(selected ? workspaceOnAccentColor : .white)
                 .background(RoundedRectangle(cornerRadius: 12)
-                    .fill(selected ? Color.white : Color.white.opacity(0.1)))
+                    .fill(selected ? workspaceAccentColor : workspaceSurfaceColor))
         }
         .buttonStyle(.plain)
     }
