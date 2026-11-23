@@ -121,6 +121,7 @@ struct MenuView: View {
             NavigationStack {
                 SettingsView(database: model.database)
                     .navigationBarTitleDisplayMode(.inline)
+                    .toolbar(.hidden, for: .navigationBar)
             }
         case .bitrate:
             NavigationStack {

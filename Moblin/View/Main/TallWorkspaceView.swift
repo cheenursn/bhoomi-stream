@@ -44,6 +44,11 @@ private struct WorkspaceTabsView: View {
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
+                if !workspaceTabs.contains(where: { $0.panel == showingPanel }) {
+                    chip(title: showingPanel == .settings ? String(localized: "Settings") : String(localized: "More"),
+                         image: showingPanel == .settings ? "gearshape" : "ellipsis",
+                         selected: true)
+                }
                 ForEach(workspaceTabs) { tab in
                     Button {
                         select(tab.panel)
@@ -51,11 +56,6 @@ private struct WorkspaceTabsView: View {
                         chip(title: tab.title, image: tab.image, selected: tab.panel == showingPanel)
                     }
                     .buttonStyle(.plain)
-                }
-                if !workspaceTabs.contains(where: { $0.panel == showingPanel }) {
-                    chip(title: showingPanel == .settings ? String(localized: "Settings") : String(localized: "More"),
-                         image: showingPanel == .settings ? "gearshape" : "ellipsis",
-                         selected: true)
                 }
             }
             .padding(.horizontal, 12)
