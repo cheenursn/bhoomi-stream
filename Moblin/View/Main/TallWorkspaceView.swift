@@ -204,6 +204,13 @@ struct TallWorkspaceView: View {
                     }
                 }
                 MenuView()
+                    .overlay {
+                        if !isWorkspaceTab(model.showingPanel) {
+                            workspaceBackgroundColor
+                                .blendMode(.plusLighter)
+                                .allowsHitTesting(false)
+                        }
+                    }
                     .clipShape(RoundedRectangle(cornerRadius: 18))
                     .padding(.horizontal, 8)
             }
