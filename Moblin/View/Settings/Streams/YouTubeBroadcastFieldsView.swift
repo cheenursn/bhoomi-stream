@@ -92,9 +92,16 @@ struct YouTubeBroadcastFieldsView: View {
                     }
                 }
                 Toggle("DVR (viewers can rewind)", isOn: $details.dvr)
-                Toggle("Auto-start when video arrives", isOn: $details.autoStart)
+                Toggle("Test before going live", isOn: $details.testFirst)
+                if !details.testFirst {
+                    Toggle("Auto-start when video arrives", isOn: $details.autoStart)
+                }
             } header: {
                 Text("Broadcast options")
+            } footer: {
+                if details.testFirst {
+                    Text("Go live sends a private preview you can check in YouTube Studio. Tap Start broadcast when you're ready; viewers see it only from then.")
+                }
             }
             Section {
                 Picker("Start", selection: $details.startNow) {

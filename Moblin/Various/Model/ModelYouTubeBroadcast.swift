@@ -75,6 +75,7 @@ final class YouTubeBroadcastDetails: Codable, ObservableObject {
     @Published var tags = ""
     @Published var madeForKids = false
     @Published var autoStart = true
+    @Published var testFirst = false
     @Published var autoStop = true
     @Published var dvr = true
     @Published var latency: YouTubeBroadcastLatency = .normal
@@ -92,6 +93,7 @@ final class YouTubeBroadcastDetails: Codable, ObservableObject {
         case tags
         case madeForKids
         case autoStart
+        case testFirst
         case autoStop
         case dvr
         case latency
@@ -108,6 +110,7 @@ final class YouTubeBroadcastDetails: Codable, ObservableObject {
         try container.encode(.tags, tags)
         try container.encode(.madeForKids, madeForKids)
         try container.encode(.autoStart, autoStart)
+        try container.encode(.testFirst, testFirst)
         try container.encode(.autoStop, autoStop)
         try container.encode(.dvr, dvr)
         try container.encode(.latency, latency)
@@ -124,6 +127,7 @@ final class YouTubeBroadcastDetails: Codable, ObservableObject {
         tags = container.decode(.tags, String.self, "")
         madeForKids = container.decode(.madeForKids, Bool.self, false)
         autoStart = container.decode(.autoStart, Bool.self, true)
+        testFirst = container.decode(.testFirst, Bool.self, false)
         autoStop = container.decode(.autoStop, Bool.self, true)
         dvr = container.decode(.dvr, Bool.self, true)
         latency = container.decode(.latency, YouTubeBroadcastLatency.self, .normal)
@@ -143,6 +147,7 @@ final class YouTubeBroadcastDetails: Codable, ObservableObject {
         new.tags = tags
         new.madeForKids = madeForKids
         new.autoStart = autoStart
+        new.testFirst = testFirst
         new.autoStop = autoStop
         new.dvr = dvr
         new.latency = latency

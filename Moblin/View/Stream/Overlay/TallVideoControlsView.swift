@@ -97,6 +97,7 @@ struct TallVideoControlsView: View {
                 }
                 .padding(.leading, 12)
                 .padding(.trailing, 80)
+                YouTubeBroadcastActionsView(status: model.statusTopLeft)
                 if streamOverlay.showingCamera {
                     StreamOverlayRightCameraSettingsControlView(model: model,
                                                                 camera: model.camera,

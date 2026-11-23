@@ -168,11 +168,80 @@ private struct YouTubeStatsView: View {
     }
 }
 
+private struct YouTubeBroadcastStateView: View {
+    let state: String?
+    let health: String?
+    var privacy: String?
+
+    private func stateText() -> (String, Color)? {
+        switch state {
+        case "ready":
+            (String(localized: "Waiting for video"), .gray)
+        case "testStarting":
+            (String(localized: "TEST • starting preview"), .orange)
+        case "testing":
+            (String(localized: "TEST • preview only, not public"), .orange)
+        case "liveStarting":
+            (String(localized: "Going live…"), .red)
+        default:
+            nil
+        }
+    }
+
+    private func healthColor() -> Color {
+        switch health {
+        case "good":
+            .green
+        case "ok":
+            .yellow
+        case "bad":
+            .red
+        default:
+            .gray
+        }
+    }
+
+    var body: some View {
+        if stateText() != nil || health != nil || (privacy != nil && privacy != "public") {
+            HStack(spacing: 8) {
+                if let privacy, privacy != "public" {
+                    Label(privacy.capitalized, systemImage: privacy == "private" ? "lock.fill" : "link")
+                        .font(.system(size: 12, weight: .bold))
+                }
+                if let (text, color) = stateText() {
+                    Text(text)
+                        .font(.system(size: 12, weight: .bold))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(RoundedRectangle(cornerRadius: 4).fill(color))
+                }
+                if let health {
+                    HStack(spacing: 3) {
+                        Circle()
+                            .fill(healthColor())
+                            .frame(width: 8, height: 8)
+                        Text(String(localized: "Health: \(health)"))
+                    }
+                    .font(.system(size: 12, weight: .semibold))
+                }
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(Color.black.opacity(0.6))
+            .cornerRadius(5)
+        }
+    }
+}
+
 private struct StreamStatusView: View {
     let streamName: String
     let streamText: String
     let textPlacement: StreamOverlayIconAndTextPlacement
     var stats: YouTubeVideoStats?
+    var broadcastState: String?
+    var health: String?
+    var privacy: String?
 
     var body: some View {
         VStack(alignment: textPlacement == .beforeIcon ? .trailing : .leading, spacing: 1) {
@@ -183,6 +252,7 @@ private struct StreamStatusView: View {
                 .padding(.vertical, 2)
                 .background(Color.black.opacity(0.6))
                 .cornerRadius(5)
+            YouTubeBroadcastStateView(state: broadcastState, health: health, privacy: privacy)
             if let stats {
                 YouTubeStatsView(stats: stats)
             }
@@ -262,7 +332,10 @@ private struct StatusesView: View {
             StreamStatusView(streamName: status.youTubeVideoTitle ?? model.stream.name,
                              streamText: status.streamText,
                              textPlacement: textPlacement,
-                             stats: status.youTubeStats)
+                             stats: status.youTubeStats,
+                             broadcastState: status.youTubeBroadcastState,
+                             health: status.youTubeStreamHealth,
+                             privacy: status.youTubeBroadcastPrivacy)
         }
         if model.isShowingStatusCamera() {
             StreamOverlayIconAndTextView(

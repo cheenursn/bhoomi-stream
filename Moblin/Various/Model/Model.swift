@@ -271,6 +271,9 @@ struct ChatPlatformStatus: Equatable {
 class StatusTopLeft: ObservableObject {
     @Published var youTubeVideoTitle: String?
     @Published var youTubeStats: YouTubeVideoStats?
+    @Published var youTubeBroadcastState: String?
+    @Published var youTubeStreamHealth: String?
+    @Published var youTubeBroadcastPrivacy: String?
     @Published var numberOfViewersIconColor: Color = .white
     @Published var numberOfViewersCompact = noValue
     @Published var streamingPlatformStatuses: [StreamingPlatformStatus] = []
@@ -1985,6 +1988,7 @@ final class Model: NSObject, ObservableObject {
     }
 
     private func handle5sTimer() {
+        updateYouTubeBroadcastState()
         updateYouTubeStatsIfNeeded()
         updateRemoteControlAssistantStatus()
         if isWatchLocal() {

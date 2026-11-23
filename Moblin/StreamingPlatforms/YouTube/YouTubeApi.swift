@@ -45,9 +45,19 @@ struct YouTubeApiLiveStreamCdn: Codable {
     let ingestionInfo: YouTubeApiLiveStreamIngestInfo
 }
 
+struct YouTubeApiLiveStreamHealth: Codable {
+    let status: String?
+}
+
+struct YouTubeApiLiveStreamStatus: Codable {
+    let streamStatus: String?
+    let healthStatus: YouTubeApiLiveStreamHealth?
+}
+
 struct YouTubeApiLiveStream: Codable {
     let id: String
     let cdn: YouTubeApiLiveStreamCdn
+    let status: YouTubeApiLiveStreamStatus?
 }
 
 struct YouTubeApiLiveStreamsListResponse: Codable {
@@ -294,11 +304,14 @@ class YouTubeApi {
                 "selfDeclaredMadeForKids": details.madeForKids,
             ],
             "contentDetails": [
-                "enableAutoStart": details.autoStart,
+                "enableAutoStart": details.testFirst ? false : details.autoStart,
                 "enableAutoStop": false,
                 "enableDvr": details.dvr,
                 "latencyPreference": details.latency.rawValue,
-                "monitorStream": ["enableMonitorStream": false],
+                "monitorStream": [
+                    "enableMonitorStream": details.testFirst,
+                    "broadcastStreamDelayMs": 0,
+                ],
             ],
         ]
         doPost(subPath: subPath, body: serialize(body)) {
@@ -362,6 +375,49 @@ class YouTubeApi {
                 onCompleted(true)
             } else {
                 onCompleted(false)
+            }
+        }
+    }
+
+    func setBroadcastPrivacy(id: String,
+                             visibility: YouTubeApiLiveBroadcaseVisibility,
+                             madeForKids: Bool,
+                             onCompleted: @escaping (Bool) -> Void)
+    {
+        guard let url = URL(string: "https://youtube.googleapis.com/youtube/v3/liveBroadcasts?part=status") else {
+            onCompleted(false)
+            return
+        }
+        let body: [String: Any] = [
+            "id": id,
+            "status": [
+                "privacyStatus": visibility.rawValue,
+                "selfDeclaredMadeForKids": madeForKids,
+            ],
+        ]
+        var request = createRequest(url: url, method: "PUT", json: true)
+        request.httpBody = serialize(body)
+        doRequest(request) {
+            if case .success = $0 {
+                onCompleted(true)
+            } else {
+                onCompleted(false)
+            }
+        }
+    }
+
+    func getLiveStream(id: String, onCompleted: @escaping (YouTubeApiLiveStream?) -> Void) {
+        let subPath = makeUrl("liveStreams", [
+            ("part", "cdn,status"),
+            ("id", id),
+        ])
+        doGet(subPath: subPath) {
+            if case let .success(data) = $0,
+               let response = try? JSONDecoder().decode(YouTubeApiLiveStreamsListResponse.self, from: data)
+            {
+                onCompleted(response.items.first)
+            } else {
+                onCompleted(nil)
             }
         }
     }

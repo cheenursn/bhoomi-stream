@@ -126,6 +126,73 @@ private struct PauseButtonView: View {
     }
 }
 
+struct StartBroadcastButtonView: View {
+    @EnvironmentObject var model: Model
+    @ObservedObject var status: StatusTopLeft
+    @State private var presentingConfirm = false
+
+    var body: some View {
+        let state = status.youTubeBroadcastState ?? ""
+        if model.stream.youTubeBroadcast.testFirst, ["ready", "testStarting", "testing"].contains(state) {
+            Button {
+                presentingConfirm = true
+            } label: {
+                Text(state == "testing" ? String(localized: "Start broadcast") : String(localized: "Preparing test…"))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .foregroundStyle(.white)
+                    .font(.subheadline.bold())
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(Capsule()
+                        .fill(state == "testing" ? Color.green.opacity(0.9) : Color(white: 0.3)))
+            }
+            .buttonStyle(.plain)
+            .disabled(state != "testing")
+            .confirmationDialog("Go live to viewers now?", isPresented: $presentingConfirm, titleVisibility: .visible) {
+                Button("Start broadcast") {
+                    model.startYouTubeBroadcastFromTest()
+                }
+            }
+        }
+    }
+}
+
+struct MakePublicButtonView: View {
+    @EnvironmentObject var model: Model
+    @ObservedObject var status: StatusTopLeft
+    @State private var presentingConfirm = false
+
+    var body: some View {
+        if let privacy = status.youTubeBroadcastPrivacy, privacy != "public" {
+            Button {
+                presentingConfirm = true
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "globe")
+                    Text("Make public")
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .foregroundStyle(.white)
+                .font(.subheadline.bold())
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(Capsule().fill(Color.blue.opacity(0.9)))
+            }
+            .buttonStyle(.plain)
+            .confirmationDialog(String(localized: "Make this broadcast public? It's \(privacy) now. Everyone will be able to find and watch it."),
+                                isPresented: $presentingConfirm,
+                                titleVisibility: .visible)
+            {
+                Button("Make public") {
+                    model.makeYouTubeBroadcastPublic()
+                }
+            }
+        }
+    }
+}
+
 struct StreamButton: View {
     @EnvironmentObject var model: Model
     @ObservedObject var show: Show

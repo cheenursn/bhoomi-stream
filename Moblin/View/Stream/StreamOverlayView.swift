@@ -208,6 +208,14 @@ struct StreamOverlayView: View {
                         }
                     }
                 }
+                if orientation.unfoldedPosture != .tallCameraTop {
+                    VStack {
+                        Spacer()
+                        YouTubeBroadcastActionsView(status: model.statusTopLeft)
+                            .padding(.bottom, 12)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
                 if orientation.unfoldedPosture == .tallCameraTop {
                     TallVideoControlsView(model: model,
                                           database: model.database,
