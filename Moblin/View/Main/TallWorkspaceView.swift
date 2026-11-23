@@ -108,6 +108,46 @@ private struct WorkspaceDockButtonView: View {
     }
 }
 
+private struct WorkspaceZoomPresetView: View {
+    @ObservedObject var preset: SettingsZoomPreset
+    let selected: Bool
+
+    var body: some View {
+        Text(preset.name)
+            .font(.subheadline.weight(.medium))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(width: 48, height: 38)
+            .foregroundStyle(selected ? workspaceOnAccentColor : .white)
+            .background(RoundedRectangle(cornerRadius: 19).fill(selected ? workspaceAccentColor : Color.clear))
+            .contentShape(Rectangle())
+    }
+}
+
+private struct WorkspaceZoomPresetsView: View {
+    let model: Model
+    @ObservedObject var zoom: Zoom
+
+    var body: some View {
+        let front = model.cameraPosition == .front
+        let presets = front ? zoom.frontZoomPresets : zoom.backZoomPresets
+        let selectedId = front ? zoom.frontPresetId : zoom.backPresetId
+        HStack(spacing: 2) {
+            ForEach(presets) { preset in
+                Button {
+                    model.setZoomPreset(id: preset.id)
+                } label: {
+                    WorkspaceZoomPresetView(preset: preset, selected: preset.id == selectedId)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(Capsule().fill(workspaceSurfaceColor))
+    }
+}
+
 private struct WorkspaceDockView: View {
     let model: Model
     @ObservedObject var audio: AudioProvider
@@ -127,7 +167,7 @@ private struct WorkspaceDockView: View {
                 model.toggleShowingPanel(type: nil, panel: .settings)
             }
             if show.zoomPresets, zoom.hasZoom {
-                StreamOverlayRightZoomPresetSelctorView(model: model, zoom: zoom, width: 160)
+                WorkspaceZoomPresetsView(model: model, zoom: zoom)
             }
             Spacer(minLength: 0)
             StreamButton(show: model.show)
