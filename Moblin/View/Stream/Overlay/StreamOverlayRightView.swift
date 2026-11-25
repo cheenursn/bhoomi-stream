@@ -707,6 +707,7 @@ private struct RightOverlayBottomVerticalView: View {
     @ObservedObject var streamOverlay: StreamOverlay
     @ObservedObject var zoom: Zoom
     let width: CGFloat
+    let compact: Bool
 
     @ViewBuilder
     private func effectControls() -> some View {
@@ -761,15 +762,17 @@ private struct RightOverlayBottomVerticalView: View {
                     VStack(alignment: .trailing) {
                         effectControls()
                     }
-                    if show.zoomPresets, zoom.hasZoom {
+                    if show.zoomPresets, zoom.hasZoom, !compact {
                         StreamOverlayRightZoomPresetVSelctorView(model: model,
                                                                  zoom: zoom,
                                                                  width: width)
                     }
                 }
-                StreamOverlayRightSceneVSelectorView(database: database,
-                                                     sceneSelector: model.sceneSelector,
-                                                     width: width)
+                if !compact {
+                    StreamOverlayRightSceneVSelectorView(database: database,
+                                                         sceneSelector: model.sceneSelector,
+                                                         width: width)
+                }
             }
         }
     }
@@ -782,6 +785,7 @@ private struct RightOverlayBottomHorizontalView: View {
     @ObservedObject var streamOverlay: StreamOverlay
     @ObservedObject var zoom: Zoom
     let width: CGFloat
+    let compact: Bool
 
     var body: some View {
         if streamOverlay.showMediaPlayerControls {
@@ -808,15 +812,17 @@ private struct RightOverlayBottomHorizontalView: View {
             if show.zoomSlider, zoom.hasZoom {
                 StreamOverlayRightZoomSliderView(model: model)
             }
-            if show.zoomPresets, zoom.hasZoom {
+            if show.zoomPresets, zoom.hasZoom, !compact {
                 StreamOverlayRightZoomPresetSelctorView(model: model,
                                                         zoom: zoom,
                                                         width: width)
             }
         }
-        StreamOverlayRightSceneSelectorView(database: database,
-                                            sceneSelector: model.sceneSelector,
-                                            width: width)
+        if !compact {
+            StreamOverlayRightSceneSelectorView(database: database,
+                                                sceneSelector: model.sceneSelector,
+                                                width: width)
+        }
     }
 }
 
@@ -827,6 +833,7 @@ struct RightOverlayBottomView: View {
     @ObservedObject var streamOverlay: StreamOverlay
     @ObservedObject var zoom: Zoom
     let width: CGFloat
+    var compact = false
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 1) {
@@ -861,14 +868,16 @@ struct RightOverlayBottomView: View {
                                                        show: show,
                                                        streamOverlay: streamOverlay,
                                                        zoom: zoom,
-                                                       width: width)
+                                                       width: width,
+                                                       compact: compact)
                     } else {
                         RightOverlayBottomHorizontalView(model: model,
                                                          database: database,
                                                          show: show,
                                                          streamOverlay: streamOverlay,
                                                          zoom: zoom,
-                                                         width: width)
+                                                         width: width,
+                                                         compact: compact)
                     }
                 }
             }

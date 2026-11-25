@@ -156,6 +156,10 @@ struct StreamOverlayView: View {
     @ObservedObject var orientation: Orientation
     let width: CGFloat
 
+    private func compact() -> Bool {
+        isCompactLandscape(orientation: orientation)
+    }
+
     private func leadingPadding() -> CGFloat {
         if UIDevice.current.userInterfaceIdiom == .pad || orientation.isPortrait {
             15
@@ -198,7 +202,9 @@ struct StreamOverlayView: View {
                                                    show: model.database.show,
                                                    streamOverlay: model.streamOverlay,
                                                    zoom: model.zoom,
-                                                   width: width)
+                                                   width: width,
+                                                   compact: compact())
+                                .padding(.bottom, compact() ? 50 : 0)
                         }
                             .fixedSize(horizontal: orientation.unfoldedPosture?.fillsHeightAlignedLeft == true,
                                        vertical: false)
@@ -212,9 +218,18 @@ struct StreamOverlayView: View {
                     VStack {
                         Spacer()
                         YouTubeBroadcastActionsView(status: model.statusTopLeft)
-                            .padding(.bottom, 12)
+                            .padding(.bottom, compact() ? 58 : 12)
                     }
                     .frame(maxWidth: .infinity)
+                }
+                if compact() {
+                    VStack {
+                        Spacer()
+                        CompactLandscapeBarView(model: model,
+                                                database: model.database,
+                                                show: model.database.show,
+                                                zoom: model.zoom)
+                    }
                 }
                 if orientation.unfoldedPosture == .tallCameraTop {
                     TallVideoControlsView(model: model,
@@ -234,7 +249,25 @@ struct StreamOverlayView: View {
                     }
                 }
                 .frame(maxHeight: .infinity)
-                if orientation.unfoldedPosture != .tallCameraTop || streamOverlay.showingStatusDetails {
+                if compact() {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 6) {
+                            TallStatusPillView(model: model,
+                                               streamOverlay: streamOverlay,
+                                               uptime: model.streamUptime,
+                                               bitrate: model.bitrate,
+                                               status: model.statusTopLeft,
+                                               stream: model.stream)
+                            if streamOverlay.showingStatusDetails {
+                                LeftOverlayView(model: model, database: model.database)
+                            } else {
+                                Spacer()
+                            }
+                        }
+                        .padding(.leading, 8)
+                        Spacer()
+                    }
+                } else if orientation.unfoldedPosture != .tallCameraTop || streamOverlay.showingStatusDetails {
                     HStack {
                         LeftOverlayView(model: model, database: model.database)
                             .padding(.leading, leadingPadding())
