@@ -8,43 +8,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin Widget"
+            "value" : "Bhoomi Stream Widget"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Moblin Widget"
+            "value" : "Bhoomi Stream Widget"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widget Moblin"
+            "value" : "Widget Bhoomi Stream"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin Widget"
+            "value" : "Bhoomi Stream Widget"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 小工具"
+            "value" : "Bhoomi Stream 小工具"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 小工具"
+            "value" : "Bhoomi Stream 小工具"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin小工具"
+            "value" : "Bhoomi Stream 小工具"
           }
         }
       }
@@ -56,43 +56,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin Widget"
+            "value" : "Bhoomi Stream Widget"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "MoblinWidget"
+            "value" : "Bhoomi Stream Widget"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MoblinWidget"
+            "value" : "Bhoomi Stream Widget"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MoblinWidget"
+            "value" : "Bhoomi Stream Widget"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 小工具"
+            "value" : "Bhoomi Stream 小工具"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 小工具"
+            "value" : "Bhoomi Stream 小工具"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin小工具"
+            "value" : "Bhoomi Stream 小工具"
           }
         }
       }

@@ -8,37 +8,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin"
+            "value" : "Bhoomi Stream"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Moblin"
+            "value" : "Bhoomi Stream"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin"
+            "value" : "Bhoomi Stream"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin"
+            "value" : "Bhoomi Stream"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin"
+            "value" : "Bhoomi Stream"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin"
+            "value" : "Bhoomi Stream"
           }
         }
       }
@@ -50,43 +50,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin Bildschirmaufnahme"
+            "value" : "Bhoomi Stream Bildschirmaufnahme"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Moblin Screen Recording"
+            "value" : "Bhoomi Stream Screen Recording"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrazione schermo Moblin"
+            "value" : "Registrazione schermo Bhoomi Stream"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin scherm opname"
+            "value" : "Bhoomi Stream scherm opname"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 螢幕錄製"
+            "value" : "Bhoomi Stream 螢幕錄製"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 螢幕錄製"
+            "value" : "Bhoomi Stream 螢幕錄製"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin螢幕擷取"
+            "value" : "Bhoomi Stream 螢幕擷取"
           }
         }
       }

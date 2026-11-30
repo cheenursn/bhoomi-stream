@@ -8,19 +8,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin Live Aktivität"
+            "value" : "Bhoomi Stream Live Aktivität"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Moblin Live Activity"
+            "value" : "Bhoomi Stream Live Activity"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin 即時動態"
+            "value" : "Bhoomi Stream 即時動態"
           }
         }
       }
@@ -32,19 +32,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MoblinLiveAktivität"
+            "value" : "Bhoomi Stream Live-Aktivität"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "MoblinLiveActivity"
+            "value" : "Bhoomi Stream Live Activity"
           }
         },
         "zh-Hant-TW" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moblin即時動態"
+            "value" : "Bhoomi Stream 即時動態"
           }
         }
       }
