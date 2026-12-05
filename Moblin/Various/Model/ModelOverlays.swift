@@ -218,12 +218,25 @@ extension Model {
     }
 
     func addOverlayTextLayer(scene: SettingsScene) {
-        let widget = SettingsWidget(name: makeUniqueName(name: String(localized: "Text"),
-                                                         existingNames: database.widgets))
+        addOverlayTextLayer(scene: scene,
+                            name: String(localized: "Text"),
+                            format: String(localized: "Your text"),
+                            fontSize: 50)
+    }
+
+    func addOverlayPanchangamLayer(scene: SettingsScene) {
+        addOverlayTextLayer(scene: scene,
+                            name: String(localized: "Panchangam"),
+                            format: panchangamOverlayFormat,
+                            fontSize: 30)
+    }
+
+    private func addOverlayTextLayer(scene: SettingsScene, name: String, format: String, fontSize: Int) {
+        let widget = SettingsWidget(name: makeUniqueName(name: name, existingNames: database.widgets))
         widget.type = .text
-        widget.text.formatString = String(localized: "Your text")
-        widget.text.fontSize = 50
-        widget.text.fontSizeFloat = 50
+        widget.text.formatString = format
+        widget.text.fontSize = fontSize
+        widget.text.fontSizeFloat = Float(fontSize)
         addOverlayLayer(widget, scene: scene, size: 100)
         textWidgetTextChanged(widget: widget)
     }

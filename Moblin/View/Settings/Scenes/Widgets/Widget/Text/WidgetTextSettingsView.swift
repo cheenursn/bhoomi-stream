@@ -27,7 +27,7 @@ private let suggestionTravel =
 private let suggestionDebug = "{time}\n{bitrateAndTotal}\n{debugOverlay}"
 private let suggestionTesla = "🚗 Tesla\n⚙️ {teslaDrive}\n🔋 {teslaBatteryLevel}\n🔈 {teslaMedia}"
 private let suggestionRacing = "🏎️ Racing 🏎️\n{lapTimes}"
-private let suggestionPanchangam = "{tamilDate} · {varam}\n{tithi}\n{nakshatram}"
+private let suggestionPanchangam = panchangamOverlayFormat
 
 @MainActor
 private let suggestions = createSuggestions()

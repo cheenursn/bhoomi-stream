@@ -4,6 +4,7 @@ import JavaScriptCore
 
 private let srirangam = CLLocation(latitude: 10.8627, longitude: 78.6897)
 private let recomputeDistance: CLLocationDistance = 25000
+let panchangamOverlayFormat = "{tamilDate} · {varam}\n{tithi}\n{nakshatram}"
 
 struct PanchangamName: Decodable, Equatable {
     let en: String
