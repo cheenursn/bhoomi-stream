@@ -10,6 +10,7 @@ extension Model {
             database.quickButtons.first(where: { $0.type == .streamMarker })?.enabled = true
             UserDefaults.standard.set(true, forKey: bhoomiMarkMomentShownKey)
             settings.store()
+            updateQuickButtonPairs()
         }
         if !UserDefaults.standard.bool(forKey: bhoomiStreamNameShownKey) {
             database.show.stream = true
