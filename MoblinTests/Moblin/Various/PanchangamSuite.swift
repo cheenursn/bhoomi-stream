@@ -32,7 +32,14 @@ private let day = PanchangamDay(
     samvatsara: PanchangamName(en: "Parabhava", ta: "பராபவ"),
     rahuKalam: PanchangamSpan(start: ms(9, 15), end: ms(10, 41)),
     yamagandam: PanchangamSpan(start: ms(13, 37), end: ms(15, 4)),
-    gulikai: PanchangamSpan(start: ms(6, 20), end: ms(7, 47))
+    gulikai: PanchangamSpan(start: ms(6, 20), end: ms(7, 47)),
+    observances: [
+        PanchangamObservance(kind: "paranai", tradition: "common", approx: false, en: "Dwadasi paranai",
+                             ta: "த்வாதசி பாரணை", time: ms(8, 39), timeLabelEn: "Harivasaram until",
+                             timeLabelTa: "ஹரிவாஸரம்"),
+        PanchangamObservance(kind: "thirunakshatram", tradition: "andavan", approx: false, en: "Chinnandavan",
+                             ta: "சின்னாண்டவன்", time: nil, timeLabelEn: nil, timeLabelTa: nil),
+    ]
 )
 
 struct PanchangamLoadCase: CustomTestStringConvertible {
@@ -78,10 +85,34 @@ struct PanchangamSuite {
         PanchangamFormatCase(item: .tamilyear, language: .english, expected: "Parabhava"),
         PanchangamFormatCase(item: .rahukalam, language: .tamil, expected: "09:15–10:41"),
         PanchangamFormatCase(item: .sunrise, language: .tamil, expected: "06:20"),
+        PanchangamFormatCase(item: .observance, language: .tamil,
+                   expected: "த்வாதசி பாரணை, ஹரிவாஸரம் 08:39 வரை · சின்னாண்டவன் திருநக்ஷத்திரம் (ஆண்டவன் ஆச்ரமம்)"),
+        PanchangamFormatCase(item: .observance, language: .english,
+                   expected: "Dwadasi paranai, Harivasaram until 08:39 · Chinnandavan Thirunakshatram (Andavan Ashramam)"),
     ])
     func format(_ testCase: PanchangamFormatCase) {
         #expect(formatPanchangam(day, testCase.item, testCase.language, now: fifthDecember, timeZone: kolkata)
             == testCase.expected)
+    }
+
+    @Test
+    func noDayShowsNoObservance() {
+        #expect(formatPanchangam(nil, .observance, .tamil, now: fifthDecember, timeZone: kolkata) == "")
+    }
+
+    @Test
+    func emptyTextLineIsHidden() {
+        #expect(isEmptyTextLine(TextEffectLine(id: 0, parts: [TextEffectPart(id: 0, data: .text(""))])))
+    }
+
+    @Test
+    func blankLineIsKept() {
+        #expect(!isEmptyTextLine(TextEffectLine(id: 0, parts: [])))
+    }
+
+    @Test
+    func textLineIsKept() {
+        #expect(!isEmptyTextLine(TextEffectLine(id: 0, parts: [TextEffectPart(id: 0, data: .text("Ekadasi"))])))
     }
 
     @Test
@@ -96,6 +127,7 @@ struct PanchangamSuite {
                                                  timeZone: kolkata,
                                                  now: fifthDecember))
         #expect(result.month.ta == "கார்த்திகை" && result.monthDay == 19 && result.vara.en == "Saturday"
-            && panchangamSegmentInForce(result.tithis, at: fifthDecember)?.en == "Dvadasi")
+            && panchangamSegmentInForce(result.tithis, at: fifthDecember)?.en == "Dvadasi"
+            && result.observances?.map(\.en) == ["Dwadasi paranai"])
     }
 }

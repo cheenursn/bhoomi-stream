@@ -63,7 +63,7 @@ private struct TextView: View {
         if let size = state.size {
             let fontSize = scaledFontSize(size: size)
             let stack = VStack(alignment: state.horizontalAlignment, spacing: 2) {
-                ForEach(state.lines) { line in
+                ForEach(state.lines.filter { !isEmptyTextLine($0) }) { line in
                     HStack(spacing: 0) {
                         if state.horizontalAlignment != .leading, state.minWidth != 0 {
                             Spacer(minLength: 0)
@@ -116,6 +116,15 @@ private struct TextView: View {
                 stack
             }
         }
+    }
+}
+
+func isEmptyTextLine(_ line: TextEffectLine) -> Bool {
+    !line.parts.isEmpty && line.parts.allSatisfy { part in
+        if case let .text(text) = part.data {
+            return text.isEmpty
+        }
+        return false
     }
 }
 

@@ -576,12 +576,20 @@ private struct OverlayLayersCardView: View {
                 }
                 .buttonStyle(.plain)
             }
-            Button {
-                model.addOverlayPanchangamLayer(scene: scene)
-            } label: {
-                WorkspacePillLabelView(title: String(localized: "Add panchangam"), image: "moon.stars")
+            HStack(spacing: 8) {
+                Button {
+                    model.addOverlayPanchangamLayer(scene: scene)
+                } label: {
+                    WorkspacePillLabelView(title: String(localized: "Add panchangam"), image: "moon.stars")
+                }
+                .buttonStyle(.plain)
+                Button {
+                    model.addOverlayObservanceLayer(scene: scene)
+                } label: {
+                    WorkspacePillLabelView(title: String(localized: "Add observance"), image: "sparkles")
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
             .onChange(of: selectedImage) { item in
                 loadPickedImage(item) { data in
                     model.addOverlayImageLayer(scene: scene, data: data)

@@ -25,6 +25,17 @@ struct PanchangamSpan: Decodable, Equatable {
     let end: Double
 }
 
+struct PanchangamObservance: Decodable, Equatable {
+    let kind: String
+    let tradition: String
+    let approx: Bool
+    let en: String
+    let ta: String
+    let time: Double?
+    let timeLabelEn: String?
+    let timeLabelTa: String?
+}
+
 struct PanchangamDay: Decodable, Equatable {
     let basis: String
     let sunrise: Double
@@ -41,6 +52,7 @@ struct PanchangamDay: Decodable, Equatable {
     let rahuKalam: PanchangamSpan
     let yamagandam: PanchangamSpan
     let gulikai: PanchangamSpan
+    let observances: [PanchangamObservance]?
 
     func contains(_ date: Date) -> Bool {
         let time = date.timeIntervalSince1970 * 1000
@@ -49,6 +61,7 @@ struct PanchangamDay: Decodable, Equatable {
 }
 
 enum PanchangamItem: String, CaseIterable {
+    case observance
     case tithi
     case nakshatram
     case yogam
@@ -65,6 +78,8 @@ enum PanchangamItem: String, CaseIterable {
 
     func toString() -> String {
         switch self {
+        case .observance:
+            String(localized: "Today's observances, such as Ekadasi or a thirunakshatram. Empty on other days.")
         case .tithi:
             String(localized: "Tithi in force now, with its end time")
         case .nakshatram:
@@ -143,6 +158,43 @@ private func pick(_ name: PanchangamName, _ language: PanchangamLanguage) -> Str
     language == .tamil ? name.ta : name.en
 }
 
+func formatObservance(_ observance: PanchangamObservance,
+                      _ language: PanchangamLanguage,
+                      _ timeZone: TimeZone) -> String
+{
+    var text: String
+    switch language {
+    case .tamil:
+        text = observance.kind == "thirunakshatram" ? "\(observance.ta) திருநக்ஷத்திரம்" : observance.ta
+        switch observance.tradition {
+        case "ahobila":
+            text += " (அஹோபில மடம்)"
+        case "andavan":
+            text += " (ஆண்டவன் ஆச்ரமம்)"
+        default:
+            break
+        }
+        if let time = observance.time, let label = observance.timeLabelTa {
+            let until = observance.kind == "paranai" ? " வரை" : ""
+            text += ", \(label) \(panchangamTime(time, timeZone))\(until)"
+        }
+    case .english:
+        text = observance.kind == "thirunakshatram" ? "\(observance.en) Thirunakshatram" : observance.en
+        switch observance.tradition {
+        case "ahobila":
+            text += " (Ahobila Mutt)"
+        case "andavan":
+            text += " (Andavan Ashramam)"
+        default:
+            break
+        }
+        if let time = observance.time, let label = observance.timeLabelEn {
+            text += ", \(label) \(panchangamTime(time, timeZone))"
+        }
+    }
+    return text
+}
+
 func formatPanchangam(_ day: PanchangamDay?,
                       _ item: PanchangamItem,
                       _ language: PanchangamLanguage,
@@ -150,9 +202,13 @@ func formatPanchangam(_ day: PanchangamDay?,
                       timeZone: TimeZone = .current) -> String
 {
     guard let day else {
-        return "-"
+        return item == .observance ? "" : "-"
     }
     switch item {
+    case .observance:
+        return (day.observances ?? [])
+            .map { formatObservance($0, language, timeZone) }
+            .joined(separator: " · ")
     case .tithi:
         return formatSegment(panchangamSegmentInForce(day.tithis, at: now), language, timeZone)
     case .nakshatram:

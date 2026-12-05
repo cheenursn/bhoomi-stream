@@ -231,6 +231,13 @@ extension Model {
                             fontSize: 30)
     }
 
+    func addOverlayObservanceLayer(scene: SettingsScene) {
+        addOverlayTextLayer(scene: scene,
+                            name: String(localized: "Observance"),
+                            format: "{observance}",
+                            fontSize: 40)
+    }
+
     private func addOverlayTextLayer(scene: SettingsScene, name: String, format: String, fontSize: Int) {
         let widget = SettingsWidget(name: makeUniqueName(name: name, existingNames: database.widgets))
         widget.type = .text

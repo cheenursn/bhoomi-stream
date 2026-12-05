@@ -36,6 +36,7 @@ private let suggestions = createSuggestions()
 private func createSuggestions() -> [Suggestion] {
     var suggestions = [
         Suggestion(id: 17, name: "Panchangam", text: suggestionPanchangam),
+        Suggestion(id: 18, name: "Observance", text: "{observance}"),
         Suggestion(id: 0, name: "Travel", text: suggestionTravel),
         Suggestion(id: 1, name: "Weather", text: suggestionWeather),
         Suggestion(id: 2, name: "Time", text: suggestionTime),
