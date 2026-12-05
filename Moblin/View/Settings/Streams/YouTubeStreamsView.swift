@@ -97,6 +97,7 @@ private struct YouTubeStreamEditView: View {
             YouTubeBroadcastFieldsView(details: stream.youTubeBroadcast,
                                        signedIn: model.isYouTubeAccountSignedIn(),
                                        stream: stream)
+            StreamMomentsView(stream: stream)
             Section {
                 NavigationLink {
                     StreamSettingsView(database: database, stream: stream)
@@ -327,6 +328,7 @@ struct YouTubeStreamsView: View {
     @ObservedObject var database: Database
     @ObservedObject var createStreamWizard: CreateStreamWizard
     let onGoLive: () -> Void
+    @State private var preflightStream: SettingsStream?
 
     var body: some View {
         ScrollView(.vertical) {
@@ -338,8 +340,7 @@ struct YouTubeStreamsView: View {
                 }
                 ForEach(database.streams) { stream in
                     YouTubeStreamRowView(database: database, stream: stream) {
-                        model.goLive(stream: stream)
-                        onGoLive()
+                        preflightStream = stream
                     }
                 }
                 HStack(spacing: 8) {
@@ -373,6 +374,17 @@ struct YouTubeStreamsView: View {
         .scrollIndicators(.hidden)
         .workspacePanel()
         .navigationTitle("YouTube streams")
+        .navigationDestination(isPresented: Binding(get: { preflightStream != nil },
+                                                    set: { if !$0 { preflightStream = nil } }))
+        {
+            if let stream = preflightStream {
+                PreflightView(stream: stream) {
+                    preflightStream = nil
+                    onGoLive()
+                }
+                .workspaceBack(parent: String(localized: "Streams"), title: stream.name)
+            }
+        }
         .sheet(isPresented: $createStreamWizard.presentingYouTube) {
             NavigationStack {
                 StreamWizardYouTubeSettingsView(model: model,

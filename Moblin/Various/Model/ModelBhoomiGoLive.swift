@@ -5,6 +5,7 @@ extension Model {
         let broadcast = stream.youTubeBroadcast
         logger.info("youtube-broadcast: Go live \(stream.name), options \(broadcast.enabled), start now \(broadcast.startNow)")
         guard broadcast.enabled, broadcast.startNow else {
+            clearLocalMoments(stream: stream)
             goLiveNow(stream: stream)
             return
         }

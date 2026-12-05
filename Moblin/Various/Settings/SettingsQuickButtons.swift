@@ -186,7 +186,7 @@ enum SettingsQuickButtonType: String, Codable, CaseIterable {
         case .predefinedMessages:
             String(localized: "Predefined messages")
         case .streamMarker:
-            String(localized: "Stream marker")
+            String(localized: "Mark moment")
         case .navigation:
             String(localized: "Navigation")
         case .reloadBrowserWidgets:

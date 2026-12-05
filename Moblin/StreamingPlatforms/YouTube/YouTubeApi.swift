@@ -116,6 +116,22 @@ struct YouTubeApiVideoTitlesResponse: Codable {
     let items: [YouTubeApiVideoTitle]
 }
 
+struct YouTubeApiVideoSnippet: Codable {
+    let title: String
+    let description: String?
+    let categoryId: String?
+    let tags: [String]?
+}
+
+struct YouTubeApiVideoDetails: Codable {
+    let snippet: YouTubeApiVideoSnippet
+    let liveStreamingDetails: YouTubeApiListVideoStreamingDetails?
+}
+
+struct YouTubeApiVideoDetailsResponse: Codable {
+    let items: [YouTubeApiVideoDetails]
+}
+
 struct YouTubeApiVideoStatistics: Codable {
     let viewCount: String?
     let likeCount: String?
@@ -414,6 +430,22 @@ class YouTubeApi {
         doGet(subPath: subPath) {
             if case let .success(data) = $0,
                let response = try? JSONDecoder().decode(YouTubeApiLiveStreamsListResponse.self, from: data)
+            {
+                onCompleted(response.items.first)
+            } else {
+                onCompleted(nil)
+            }
+        }
+    }
+
+    func getVideoDetails(videoId: String, onCompleted: @escaping (YouTubeApiVideoDetails?) -> Void) {
+        let subPath = makeUrl("videos", [
+            ("part", "snippet,liveStreamingDetails"),
+            ("id", videoId),
+        ])
+        doGet(subPath: subPath) {
+            if case let .success(data) = $0,
+               let response = try? JSONDecoder().decode(YouTubeApiVideoDetailsResponse.self, from: data)
             {
                 onCompleted(response.items.first)
             } else {

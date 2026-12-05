@@ -251,10 +251,12 @@ extension Model {
     }
 
     func createStreamMarker() {
+        markMoment()
+        guard isLive, stream.twitchLoggedIn, !stream.twitchChannelId.isEmpty else {
+            return
+        }
         createTwitchApi(stream: stream).createStreamMarker(userId: stream.twitchChannelId) { data in
-            if data != nil {
-                self.makeToast(title: String(localized: "Stream marker created"))
-            } else {
+            if data == nil {
                 self.makeErrorToast(title: String(localized: "Failed to create stream marker"))
             }
         }
