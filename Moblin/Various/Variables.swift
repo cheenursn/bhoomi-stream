@@ -50,4 +50,5 @@ struct Variables {
     let latestSubscriber: String
     let latestFollower: String
     let systemMonitor: String
+    var panchangam: PanchangamDay?
 }

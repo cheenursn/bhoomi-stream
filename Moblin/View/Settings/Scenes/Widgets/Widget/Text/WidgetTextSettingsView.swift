@@ -27,6 +27,7 @@ private let suggestionTravel =
 private let suggestionDebug = "{time}\n{bitrateAndTotal}\n{debugOverlay}"
 private let suggestionTesla = "🚗 Tesla\n⚙️ {teslaDrive}\n🔋 {teslaBatteryLevel}\n🔈 {teslaMedia}"
 private let suggestionRacing = "🏎️ Racing 🏎️\n{lapTimes}"
+private let suggestionPanchangam = "{tamilDate} · {varam}\n{tithi}\n{nakshatram}"
 
 @MainActor
 private let suggestions = createSuggestions()
@@ -34,6 +35,7 @@ private let suggestions = createSuggestions()
 @MainActor
 private func createSuggestions() -> [Suggestion] {
     var suggestions = [
+        Suggestion(id: 17, name: "Panchangam", text: suggestionPanchangam),
         Suggestion(id: 0, name: "Travel", text: suggestionTravel),
         Suggestion(id: 1, name: "Weather", text: suggestionWeather),
         Suggestion(id: 2, name: "Time", text: suggestionTime),
@@ -1026,6 +1028,27 @@ private struct WeatherVariablesView: View {
     }
 }
 
+private struct PanchangamVariablesView: View {
+    @Binding var value: String
+
+    var body: some View {
+        NavigationLink {
+            Form {
+                Section {
+                    ForEach(PanchangamItem.allCases, id: \.self) { item in
+                        VariableView(title: "{\(item.rawValue)}", description: item.toString(), text: $value)
+                    }
+                } footer: {
+                    Text("Shown in Tamil. Add :en for English, for example {tithi:en}. Vakya panchangam, as in Bhoomi Paduka, for the current location.")
+                }
+            }
+            .navigationTitle("Panchangam")
+        } label: {
+            Text("Panchangam")
+        }
+    }
+}
+
 private struct LanguageVariablesView: View {
     @Binding var value: String
 
@@ -1237,6 +1260,7 @@ struct TextFormatVariablesView: View {
             GeneralVariablesView(widget: widget, value: $value)
             TimeVariablesView(widget: widget, value: $value)
             LocationVariablesView(model: model, value: $value)
+            PanchangamVariablesView(value: $value)
             WeatherVariablesView(model: model, value: $value)
             if widget {
                 LanguageVariablesView(value: $value)

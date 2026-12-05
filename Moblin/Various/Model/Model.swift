@@ -857,6 +857,7 @@ final class Model: NSObject, ObservableObject {
     var supportsHlg: Bool = false
     let weatherManager = WeatherManager()
     let geographyManager = GeographyManager()
+    let panchangamManager = PanchangamManager()
     var onDocumentPickerUrl: ((URL) -> Void)?
     var healthStore = HKHealthStore()
     private let resourceUsage = ResourceUsage()

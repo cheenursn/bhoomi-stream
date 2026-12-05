@@ -283,6 +283,7 @@ enum TextFormatPart: Equatable {
     case latestSubscriber
     case latestFollower
     case systemMonitor
+    case panchangam(PanchangamItem, PanchangamLanguage)
 }
 
 @MainActor
@@ -354,6 +355,7 @@ class TextFormatLoader {
                     loadItem(part: .city, offsetBy: 6)
                 } else if formatFromIndex.hasPrefix("{neighborhood}") {
                     loadItem(part: .neighborhood, offsetBy: 14)
+                } else if appendPanchangamIfPresent(formatFromIndex: formatFromIndex) {
                 } else if formatFromIndex.hasPrefix("{checkbox}") {
                     loadItem(part: .checkbox, offsetBy: 10)
                 } else if formatFromIndex.hasPrefix("{rating}") {
@@ -559,6 +561,17 @@ class TextFormatLoader {
             return true
         }
         return false
+    }
+
+    private func appendPanchangamIfPresent(formatFromIndex: String) -> Bool {
+        guard let match = formatFromIndex.prefixMatch(of: /{([a-z]+)(?::(en|ta))?}/),
+              let item = PanchangamItem(rawValue: String(match.output.1))
+        else {
+            return false
+        }
+        let language: PanchangamLanguage = match.output.2 == "en" ? .english : .tamil
+        loadItem(part: .panchangam(item, language), offsetBy: match.output.0.count)
+        return true
     }
 
     private func appendTextIfPresent() {

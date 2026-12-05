@@ -249,6 +249,8 @@ class TextEffectFormatter {
                 formatLatestFollower(variables: variables)
             case .systemMonitor:
                 formatSystemMonitor(variables: variables)
+            case let .panchangam(item, language):
+                appendTextPart(value: formatPanchangam(variables.panchangam, item, language, now: variables.date))
             }
             partId += 1
         }

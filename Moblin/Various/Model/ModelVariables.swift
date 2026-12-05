@@ -53,7 +53,8 @@ extension Model {
             gForce: gForceManager?.getLatest(),
             latestSubscriber: latestSubscriber,
             latestFollower: latestFollower,
-            systemMonitor: getSystemMonitor()
+            systemMonitor: getSystemMonitor(),
+            panchangam: panchangamManager.latest(now: now, location: location)
         )
     }
 
