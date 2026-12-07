@@ -42,6 +42,7 @@ extension Model {
     func resumeRecording() -> Bool {
         currentRecording = recordingsStorage.createRecording(recording: stream.recording.clone())
         recordingHealth.fileChanged()
+        streamSession?.recordingStarted(url: currentRecording?.url())
         if currentRecording == nil {
             return false
         }

@@ -744,6 +744,9 @@ struct MainView: View {
             .sheet(isPresented: $model.presentingModeration) {
                 QuickButtonChatModerationView(model: model, presentingModeration: $model.presentingModeration)
             }
+            .sheet(isPresented: $model.presentingStreamSummary) {
+                StreamSummaryView(summary: model.streamSummary, presenting: $model.presentingStreamSummary)
+            }
             .sheet(isPresented: $model.presentingPredefinedMessages) {
                 PredefinedMessagesView(model: model,
                                        chat: model.database.chat,

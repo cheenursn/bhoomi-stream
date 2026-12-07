@@ -49,9 +49,9 @@ struct StreamWizardYouTubeSettingsView: View {
             return
         }
         creating = true
-        model.createYouTubeBroadcast(stream: stream, details: broadcast) { error in
+        model.scheduleYouTubeBroadcast(stream: stream, details: broadcast, startTime: broadcast.startTime) { _, error in
             creating = false
-            model.storeSettings()
+            broadcast.startNow = true
             if let error {
                 broadcastError = String(localized: "Stream saved. ") + error
             } else {

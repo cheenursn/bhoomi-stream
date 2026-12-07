@@ -56,7 +56,7 @@ private func formatYouTubeDate(_ date: Date, _ timeZone: TimeZone) -> String {
     return formatter.string(from: date)
 }
 
-private func titleObservances(_ day: PanchangamDay, _ language: PanchangamLanguage) -> [String] {
+func titleObservances(_ day: PanchangamDay, _ language: PanchangamLanguage) -> [String] {
     (day.observances ?? []).filter { !$0.approx }.map { observance in
         let name = language == .tamil ? observance.ta : observance.en
         guard observance.kind == "thirunakshatram" else {

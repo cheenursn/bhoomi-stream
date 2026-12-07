@@ -40,15 +40,15 @@ private struct EndButtonView: View {
             .confirmationDialog("", isPresented: $presentingStopConfirm, titleVisibility: .hidden) {
                 if model.stream.obsAutoStopStream, model.stream.obsAutoStopRecording {
                     Button("End but leave OBS streaming and recording") {
-                        _ = model.stopStream(stopObsStreamIfEnabled: false, stopObsRecordingIfEnabled: false)
+                        model.endStreamWithSummary(stopObsStreamIfEnabled: false, stopObsRecordingIfEnabled: false)
                     }
                 } else if model.stream.obsAutoStopStream {
                     Button("End but leave OBS streaming") {
-                        _ = model.stopStream(stopObsStreamIfEnabled: false)
+                        model.endStreamWithSummary(stopObsStreamIfEnabled: false)
                     }
                 } else if model.stream.obsAutoStopRecording {
                     Button("End but leave OBS recording") {
-                        _ = model.stopStream(stopObsRecordingIfEnabled: false)
+                        model.endStreamWithSummary(stopObsRecordingIfEnabled: false)
                     }
                 }
                 if model.stream.youTubeBroadcast.enabled {
@@ -57,12 +57,12 @@ private struct EndButtonView: View {
                     }
                     Button("Disconnect, continue later") {
                         model.clearPause()
-                        _ = model.stopStream()
+                        model.endStreamWithSummary()
                     }
                 } else {
                     Button("End") {
                         model.clearPause()
-                        _ = model.stopStream()
+                        model.endStreamWithSummary()
                     }
                 }
             } message: {

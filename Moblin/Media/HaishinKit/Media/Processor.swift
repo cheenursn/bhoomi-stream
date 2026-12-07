@@ -341,6 +341,10 @@ final class Processor: @unchecked Sendable {
         video.drawable = drawable
     }
 
+    func setOuterScreenDrawable(drawable: PreviewView?) {
+        video.outerScreenDrawable = drawable
+    }
+
     func setExternalDisplayDrawable(drawable: PreviewView?) {
         video.externalDisplayDrawable = drawable
     }

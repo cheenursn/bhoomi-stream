@@ -26,6 +26,7 @@ struct MoblinApp: App {
                 quickButtons: model.database.quickButtonsGeneral
             )
             .background(.black)
+            .modifier(OuterScreenModifier(model: model, database: model.database))
             .environmentObject(model)
         }
     }
@@ -103,7 +104,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     } {
         didSet {
             for scene in UIApplication.shared.connectedScenes {
-                if let windowScene = scene as? UIWindowScene {
+                if let windowScene = scene as? UIWindowScene, !isOuterScreenSession(windowScene.session) {
                     windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: orientationLock))
                     windowScene.windows.first?.rootViewController?
                         .setNeedsUpdateOfSupportedInterfaceOrientations()
@@ -117,6 +118,9 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         configurationForConnecting connectingSceneSession: UISceneSession,
         options _: UIScene.ConnectionOptions
     ) -> UISceneConfiguration {
+        if isOuterScreenSession(connectingSceneSession) {
+            return connectingSceneSession.configuration
+        }
         let sceneConfig = UISceneConfiguration(
             name: nil,
             sessionRole: connectingSceneSession.role
@@ -140,12 +144,15 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
 
     func application(_: UIApplication,
-                     supportedInterfaceOrientationsFor _: UIWindow?) -> UIInterfaceOrientationMask
+                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask
     {
         #if targetEnvironment(macCatalyst)
-        .all
+        return .all
         #else
-        AppDelegate.orientationLock
+        if let session = window?.windowScene?.session, isOuterScreenSession(session) {
+            return .all
+        }
+        return AppDelegate.orientationLock
         #endif
     }
 }

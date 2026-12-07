@@ -60,10 +60,10 @@ func isMac() -> Bool {
 
 @MainActor
 func getWindow() -> UIWindow? {
-    guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else {
-        return nil
-    }
-    return scene.windows.first
+    UIApplication.shared.connectedScenes
+        .compactMap { $0 as? UIWindowScene }
+        .first { $0.session.role == .windowApplication }?
+        .windows.first
 }
 
 @MainActor

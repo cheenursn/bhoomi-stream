@@ -2,13 +2,10 @@ import PhotosUI
 import SwiftUI
 
 struct YouTubeBroadcastFieldsView: View {
-    @EnvironmentObject var model: Model
     @ObservedObject var details: YouTubeBroadcastDetails
     let signedIn: Bool
     var stream: SettingsStream?
     @State private var selectedImage: PhotosPickerItem?
-    @State private var scheduling = false
-    @State private var scheduleMessage: String?
 
     var body: some View {
         Section {
@@ -111,44 +108,27 @@ struct YouTubeBroadcastFieldsView: View {
                     Text("Go live sends a private preview you can check in YouTube Studio. Tap Start broadcast when you're ready; viewers see it only from then.")
                 }
             }
-            Section {
-                Picker("Start", selection: $details.startNow) {
-                    Text("When I go live").tag(true)
-                    Text("At a set time").tag(false)
-                }
-                if !details.startNow {
-                    DatePicker("Start time", selection: $details.startTime, in: Date()...)
-                    if let stream {
-                        if scheduling {
-                            HCenter {
-                                ProgressView()
-                            }
-                        } else {
-                            TextButtonView("Schedule on YouTube") {
-                                scheduling = true
-                                scheduleMessage = nil
-                                model.createYouTubeBroadcast(stream: stream, details: details, startNow: false) {
-                                    scheduling = false
-                                    scheduleMessage = $0 ?? String(localized: "Scheduled. It shows as upcoming on your channel.")
-                                    model.storeSettings()
-                                }
-                            }
-                            .disabled(!signedIn)
-                        }
+            if let stream {
+                YouTubeScheduledBroadcastsView(stream: stream, details: details, signedIn: signedIn)
+            } else {
+                Section {
+                    Picker("Start", selection: $details.startNow) {
+                        Text("When I go live").tag(true)
+                        Text("At a set time").tag(false)
                     }
-                }
-            } header: {
-                Text("Schedule")
-            } footer: {
-                if let scheduleMessage {
-                    Text(scheduleMessage)
-                } else if details.startNow {
-                    Text("A broadcast is created on YouTube when you tap Go live.")
-                } else {
-                    Text("Scheduled broadcasts appear on your channel as upcoming, so viewers can set a reminder.")
+                    if !details.startNow {
+                        DatePicker("Start time", selection: $details.startTime, in: Date()...)
+                    }
+                } header: {
+                    Text("Schedule")
+                } footer: {
+                    if details.startNow {
+                        Text("A broadcast is created on YouTube when you tap Go live.")
+                    } else {
+                        Text("Scheduled broadcasts appear on your channel as upcoming, so viewers can set a reminder.")
+                    }
                 }
             }
         }
     }
 }
-

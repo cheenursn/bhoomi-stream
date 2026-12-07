@@ -178,15 +178,14 @@ final class YouTubeBroadcastDetails: Codable, ObservableObject {
 extension Model {
     func createYouTubeBroadcast(stream: SettingsStream,
                                 details: YouTubeBroadcastDetails,
-                                startNow: Bool? = nil,
                                 onCompleted: @escaping (String?) -> Void)
     {
-        let startNow = startNow ?? details.startNow
-        makeYouTubeBroadcastText(details: details, date: startNow ? Date() : details.startTime) { text in
+        let startTime = Date()
+        makeYouTubeBroadcastText(details: details, date: startTime) { text in
             self.createYouTubeBroadcast(stream: stream,
                                         details: details,
                                         text: text,
-                                        startNow: startNow,
+                                        startTime: startTime,
                                         onCompleted: onCompleted)
         }
     }
@@ -194,7 +193,7 @@ extension Model {
     private func createYouTubeBroadcast(stream: SettingsStream,
                                         details: YouTubeBroadcastDetails,
                                         text: YouTubeBroadcastText,
-                                        startNow: Bool,
+                                        startTime: Date,
                                         onCompleted: @escaping (String?) -> Void)
     {
         getYouTubeApi(stream: youTubeAccount) { youTubeApi in
@@ -202,20 +201,12 @@ extension Model {
                 onCompleted(String(localized: "Sign in under YouTube account first."))
                 return
             }
-            youTubeApi.listLiveStreams { response in
-                guard case let .success(liveStreams) = response else {
-                    logger.info("youtube-broadcast: List stream keys failed")
-                    onCompleted(String(localized: "Couldn't read your YouTube stream keys."))
+            self.findYouTubeLiveStream(youTubeApi: youTubeApi, stream: stream) { liveStream, error in
+                guard let liveStream else {
+                    onCompleted(error)
                     return
                 }
-                let key = stream.url.split(separator: "/").last.map(String.init) ?? ""
-                guard let liveStream = liveStreams.items.first(where: { $0.cdn.ingestionInfo.streamName == key })
-                    ?? liveStreams.items.first
-                else {
-                    onCompleted(String(localized: "No stream key found on your channel."))
-                    return
-                }
-                youTubeApi.insertLiveBroadcast(details: details, text: text, startNow: startNow) { response in
+                youTubeApi.insertLiveBroadcast(details: details, text: text, startTime: startTime) { response in
                     guard case let .success(broadcast) = response else {
                         logger.info("youtube-broadcast: Insert broadcast failed")
                         onCompleted(String(localized: "YouTube refused to create the broadcast."))
@@ -227,10 +218,7 @@ extension Model {
                             onCompleted(String(localized: "Broadcast created but couldn't be linked to the key."))
                             return
                         }
-                        stream.youTubeVideoIds = broadcast.id
-                        stream.youTubeAuthState = self.youTubeAccount.youTubeAuthState
-                        stream.youTubeWantsToBeLoggedIn = true
-                        self.youTubeVideoIdUpdated()
+                        self.useYouTubeBroadcast(stream: stream, id: broadcast.id)
                         self.finishYouTubeBroadcast(youTubeApi: youTubeApi,
                                                     videoId: broadcast.id,
                                                     details: details,
@@ -242,11 +230,39 @@ extension Model {
         }
     }
 
-    private func finishYouTubeBroadcast(youTubeApi: YouTubeApi,
-                                        videoId: String,
-                                        details: YouTubeBroadcastDetails,
-                                        text: YouTubeBroadcastText,
-                                        onCompleted: @escaping (String?) -> Void)
+    func findYouTubeLiveStream(youTubeApi: YouTubeApi,
+                               stream: SettingsStream,
+                               onCompleted: @escaping (YouTubeApiLiveStream?, String?) -> Void)
+    {
+        youTubeApi.listLiveStreams { response in
+            guard case let .success(liveStreams) = response else {
+                logger.info("youtube-broadcast: List stream keys failed")
+                onCompleted(nil, String(localized: "Couldn't read your YouTube stream keys."))
+                return
+            }
+            let key = stream.url.split(separator: "/").last.map(String.init) ?? ""
+            guard let liveStream = liveStreams.items.first(where: { $0.cdn.ingestionInfo.streamName == key })
+                ?? liveStreams.items.first
+            else {
+                onCompleted(nil, String(localized: "No stream key found on your channel."))
+                return
+            }
+            onCompleted(liveStream, nil)
+        }
+    }
+
+    func useYouTubeBroadcast(stream: SettingsStream, id: String) {
+        stream.youTubeVideoIds = id
+        stream.youTubeAuthState = youTubeAccount.youTubeAuthState
+        stream.youTubeWantsToBeLoggedIn = true
+        youTubeVideoIdUpdated()
+    }
+
+    func finishYouTubeBroadcast(youTubeApi: YouTubeApi,
+                                videoId: String,
+                                details: YouTubeBroadcastDetails,
+                                text: YouTubeBroadcastText,
+                                onCompleted: @escaping (String?) -> Void)
     {
         youTubeApi.updateVideoCategoryAndTags(videoId: videoId,
                                               title: text.title,

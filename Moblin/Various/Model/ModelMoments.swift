@@ -174,7 +174,9 @@ extension Model {
         guard stream.moments.contains(where: { $0.videoId == videoId }) else {
             return
         }
+        streamSummary.chapters = .adding
         addYouTubeChapters(stream: stream, videoId: videoId) { ok in
+            self.streamSummary.chapters = ok ? .added : .failed
             if ok {
                 self.makeToast(title: String(localized: "Chapters added to the YouTube description"))
             } else {

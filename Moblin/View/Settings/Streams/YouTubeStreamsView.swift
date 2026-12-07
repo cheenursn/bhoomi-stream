@@ -165,6 +165,11 @@ private struct YouTubeStreamRowView: View {
                         Text(qualityText(stream))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                        if let next = stream.youTubeScheduledBroadcasts.first(where: { $0.startTime > Date() }) {
+                            Text("Scheduled \(next.startTime.formatted(date: .abbreviated, time: .shortened))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         if youTubeStreamKey(stream).isEmpty {
                             Text("No stream key")
                                 .font(.caption)

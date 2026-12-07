@@ -1266,6 +1266,7 @@ class SettingsStream: Codable, Identifiable, Equatable, ObservableObject, Named,
     @Published var youTubeScheduleStreamAutoStop: Bool = true
     var youTubeBroadcast = YouTubeBroadcastDetails()
     @Published var moments: [SettingsStreamMoment] = []
+    @Published var youTubeScheduledBroadcasts: [SettingsYouTubeScheduledBroadcast] = []
     @Published var soopChannelName: String = ""
     var soopStreamId: String = ""
     var openStreamingPlatformUrl: String = ""
@@ -1367,6 +1368,7 @@ class SettingsStream: Codable, Identifiable, Equatable, ObservableObject, Named,
         case youTubeScheduleStreamAutoStop
         case youTubeBroadcast
         case moments
+        case youTubeScheduledBroadcasts
         case afreecaTvChannelName
         case afreecaTvStreamId
         case openStreamingPlatformUrl
@@ -1464,6 +1466,7 @@ class SettingsStream: Codable, Identifiable, Equatable, ObservableObject, Named,
         try container.encode(.youTubeScheduleStreamAutoStop, youTubeScheduleStreamAutoStop)
         try container.encode(.youTubeBroadcast, youTubeBroadcast)
         try container.encode(.moments, moments)
+        try container.encode(.youTubeScheduledBroadcasts, youTubeScheduledBroadcasts)
         try container.encode(.afreecaTvChannelName, soopChannelName)
         try container.encode(.afreecaTvStreamId, soopStreamId)
         try container.encode(.openStreamingPlatformUrl, openStreamingPlatformUrl)
@@ -1568,6 +1571,9 @@ class SettingsStream: Codable, Identifiable, Equatable, ObservableObject, Named,
         youTubeScheduleStreamAutoStop = container.decode(.youTubeScheduleStreamAutoStop, Bool.self, true)
         youTubeBroadcast = container.decode(.youTubeBroadcast, YouTubeBroadcastDetails.self, .init())
         moments = container.decode(.moments, [SettingsStreamMoment].self, [])
+        youTubeScheduledBroadcasts = container.decode(.youTubeScheduledBroadcasts,
+                                                      [SettingsYouTubeScheduledBroadcast].self,
+                                                      [])
         soopChannelName = container.decode(.afreecaTvChannelName, String.self, "")
         soopStreamId = container.decode(.afreecaTvStreamId, String.self, "")
         openStreamingPlatformUrl = container.decode(.openStreamingPlatformUrl, String.self, "")

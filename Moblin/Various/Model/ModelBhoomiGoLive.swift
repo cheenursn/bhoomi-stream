@@ -1,10 +1,10 @@
 import Foundation
 
 extension Model {
-    func goLive(stream: SettingsStream) {
+    func goLive(stream: SettingsStream, scheduled: SettingsYouTubeScheduledBroadcast? = nil) {
         let broadcast = stream.youTubeBroadcast
-        logger.info("youtube-broadcast: Go live \(stream.name), options \(broadcast.enabled), start now \(broadcast.startNow)")
-        guard broadcast.enabled, broadcast.startNow else {
+        logger.info("youtube-broadcast: Go live \(stream.name), options \(broadcast.enabled), scheduled \(scheduled?.id ?? "-")")
+        guard broadcast.enabled else {
             clearLocalMoments(stream: stream)
             goLiveNow(stream: stream)
             return
@@ -14,6 +14,10 @@ extension Model {
             makeErrorToast(title: String(localized: "Not signed in to YouTube"),
                            subTitle: String(localized: "Going live without your title and settings. Sign in under YouTube streams → YouTube account."))
             goLiveNow(stream: stream)
+            return
+        }
+        if let scheduled {
+            openScheduledBroadcastAndGoLive(stream: stream, scheduled: scheduled)
             return
         }
         continueOpenYouTubeBroadcast(stream: stream) { continued in
@@ -26,9 +30,24 @@ extension Model {
         }
     }
 
+    private func openScheduledBroadcastAndGoLive(stream: SettingsStream,
+                                                 scheduled: SettingsYouTubeScheduledBroadcast)
+    {
+        makeToast(title: String(localized: "Opening your scheduled broadcast…"))
+        openScheduledYouTubeBroadcast(stream: stream, broadcast: scheduled) { error in
+            if let error {
+                logger.info("youtube-schedule: Failed: \(error)")
+                self.makeErrorToast(title: String(localized: "Not live. Couldn't open the scheduled broadcast"),
+                                    subTitle: String(localized: "\(error) Try again, or choose New broadcast."))
+                return
+            }
+            self.goLiveNow(stream: stream)
+        }
+    }
+
     private func createYouTubeBroadcastAndGoLive(stream: SettingsStream, broadcast: YouTubeBroadcastDetails) {
         makeToast(title: String(localized: "Creating YouTube broadcast…"))
-        createYouTubeBroadcast(stream: stream, details: broadcast, startNow: true) { error in
+        createYouTubeBroadcast(stream: stream, details: broadcast) { error in
             if let error {
                 logger.info("youtube-broadcast: Failed: \(error)")
                 self.makeErrorToast(title: error)

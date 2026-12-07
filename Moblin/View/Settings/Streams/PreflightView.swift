@@ -66,11 +66,48 @@ private struct PreflightBackupView: View {
     }
 }
 
+private struct PreflightScheduledView: View {
+    @ObservedObject var stream: SettingsStream
+    @Binding var scheduledId: String?
+
+    var body: some View {
+        Section {
+            Picker("Broadcast", selection: $scheduledId) {
+                Text("New broadcast").tag(String?.none)
+                ForEach(stream.youTubeScheduledBroadcasts) { broadcast in
+                    VStack(alignment: .leading) {
+                        Text(broadcast.title)
+                        Text(broadcast.startTime.formatted(date: .abbreviated, time: .shortened))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .tag(String?.some(broadcast.id))
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } header: {
+            Text("Broadcast")
+        } footer: {
+            if scheduledId == nil {
+                Text("Your scheduled broadcasts are left as they are.")
+            } else {
+                Text("Starts the scheduled broadcast now, on the link you shared. A broadcast you left open on this stream is ended.")
+            }
+        }
+    }
+}
+
 struct PreflightView: View {
     @EnvironmentObject var model: Model
     @ObservedObject var stream: SettingsStream
     @StateObject private var preflight = Preflight()
+    @State private var scheduledId: String?
     let onGoLive: () -> Void
+
+    private func scheduled() -> SettingsYouTubeScheduledBroadcast? {
+        stream.youTubeScheduledBroadcasts.first { $0.id == scheduledId }
+    }
 
     private func goLiveText(_ overall: PreflightStatus) -> String {
         switch overall {
@@ -100,7 +137,10 @@ struct PreflightView: View {
                     Text("All set.")
                 }
             }
-            if stream.youTubeBroadcast.enabled, stream.youTubeBroadcast.startNow {
+            if stream.youTubeBroadcast.enabled, !stream.youTubeScheduledBroadcasts.isEmpty {
+                PreflightScheduledView(stream: stream, scheduledId: $scheduledId)
+            }
+            if stream.youTubeBroadcast.enabled, scheduled() == nil {
                 Section {
                     YouTubeTitlePreviewView(details: stream.youTubeBroadcast) {
                         Date()
@@ -115,10 +155,17 @@ struct PreflightView: View {
                 model.updatePreflightStorage(preflight, stream: stream)
             }
             .disabled(model.isLive)
+            if isOuterScreenSupported() {
+                Section {
+                    OuterScreenToggleView(database: model.database)
+                } footer: {
+                    Text("The people you film see what viewers see. Uses more battery. Change it during a stream in Settings → Display.")
+                }
+            }
             Section {
                 Button {
                     preflight.cancel()
-                    model.goLive(stream: stream)
+                    model.goLive(stream: stream, scheduled: scheduled())
                     onGoLive()
                 } label: {
                     Text(goLiveText(overall))
@@ -143,6 +190,8 @@ struct PreflightView: View {
         }
         .navigationTitle(stream.name)
         .onAppear {
+            scheduledId = dueScheduledBroadcast(stream.youTubeScheduledBroadcasts, now: Date())?.id
+            model.refreshScheduledYouTubeBroadcasts(stream: stream)
             model.runPreflight(preflight, stream: stream)
         }
         .onDisappear {

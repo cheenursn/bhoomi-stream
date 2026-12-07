@@ -508,6 +508,7 @@ final class Model: NSObject, ObservableObject {
     @Published var showTwitchAuth = false
     @Published var showModerationAuth = false
     @Published var presentingModeration = false
+    @Published var presentingStreamSummary = false
     @Published var presentingPredefinedMessages: Bool = false
     @Published var presentingSceneEditor: Bool = false
     @Published var presentingSettingsImportConfirmation = false
@@ -559,6 +560,7 @@ final class Model: NSObject, ObservableObject {
     let streamingHistory = StreamingHistory()
     let quickButtonChatState = QuickButtonChat()
     let externalDisplay = ExternalDisplay()
+    let outerScreen = OuterScreen()
     let tesla = Tesla()
     let debugOverlay = DebugOverlayProvider()
     let stealthMode = StealthMode()
@@ -615,6 +617,8 @@ final class Model: NSObject, ObservableObject {
     var isRecorderRecording = false
     var currentRecording: Recording?
     var recordingHealth = RecordingHealth()
+    var streamSession: StreamSession?
+    let streamSummary = StreamSummaryProvider()
     let recording = RecordingProvider()
     var streamUptime = StreamUptimeProvider()
     let audio = AudioProvider()
@@ -650,6 +654,7 @@ final class Model: NSObject, ObservableObject {
     var previousBitrateStatusNumberOfFailedEncodings = 0
     let streamPreviewView = PreviewView()
     let externalDisplayStreamPreviewView = PreviewView()
+    let outerScreenPreviewView = PreviewView()
     let cameraPreviewView = CameraPreviewUiView()
     let videoPreview = VideoPreviewProvider()
     var pipController: AVPictureInPictureController?

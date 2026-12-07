@@ -1324,6 +1324,7 @@ class Database: Codable, ObservableObject {
     @Published var photoShootInterval: Int = 1
     @Published var cameraControlsEnabled: Bool = false
     @Published var externalDisplayContent: SettingsExternalDisplayContent = .stream
+    @Published var outerScreenPreview: Bool = false
     var cyclingPowerDevices: SettingsCyclingPowerDevices = .init()
     var cyclingPowerDevicesMigrated: Bool = false
     var bhoomiOverlaysAdded: Bool = false
@@ -1459,6 +1460,7 @@ class Database: Codable, ObservableObject {
         case photoShootInterval
         case cameraControlsEnabled
         case externalDisplayContent
+        case outerScreenPreview
         case cyclingPowerDevices
         case cyclingPowerDevicesMigrated
         case bhoomiOverlaysAdded
@@ -1560,6 +1562,7 @@ class Database: Codable, ObservableObject {
         try container.encode(.photoShootInterval, photoShootInterval)
         try container.encode(.cameraControlsEnabled, cameraControlsEnabled)
         try container.encode(.externalDisplayContent, externalDisplayContent)
+        try container.encode(.outerScreenPreview, outerScreenPreview)
         try container.encode(.cyclingPowerDevices, cyclingPowerDevices)
         try container.encode(.cyclingPowerDevicesMigrated, cyclingPowerDevicesMigrated)
         try container.encode(.bhoomiOverlaysAdded, bhoomiOverlaysAdded)
@@ -1684,6 +1687,7 @@ class Database: Codable, ObservableObject {
             SettingsExternalDisplayContent.self,
             .stream
         )
+        outerScreenPreview = container.decode(.outerScreenPreview, Bool.self, false)
         cyclingPowerDevices = container.decode(
             .cyclingPowerDevices,
             SettingsCyclingPowerDevices.self,

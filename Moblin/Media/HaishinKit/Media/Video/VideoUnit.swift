@@ -128,6 +128,7 @@ final class VideoUnit: NSObject, @unchecked Sendable {
     private let fpsEstimator = VideoFpsEstimator()
     weak var drawable: PreviewView?
     weak var externalDisplayDrawable: PreviewView?
+    weak var outerScreenDrawable: PreviewView?
     private var videoPreviews: [UUID: PreviewView] = [:]
     private var videoPreviewEnabled = false
     private var nextDetectionsSequenceNumber: UInt64 = 0
@@ -945,6 +946,7 @@ final class VideoUnit: NSObject, @unchecked Sendable {
                 externalDisplayDrawable?.enqueue(modSampleBuffer, isFirstAfterAttach: isFirstAfterAttach)
             }
         }
+        outerScreenDrawable?.enqueue(modSampleBuffer, isFirstAfterAttach: isFirstAfterAttach)
         encoder.encodeImageBuffer(
             modImageBuffer,
             presentationTimeStamp: modSampleBuffer.presentationTimeStamp,

@@ -306,7 +306,7 @@ class YouTubeApi {
 
     func insertLiveBroadcast(details: YouTubeBroadcastDetails,
                              text: YouTubeBroadcastText,
-                             startNow: Bool,
+                             startTime: Date,
                              onCompleted: @escaping (NetworkResponse<YouTubeApiLiveBroadcast>) -> Void)
     {
         let subPath = makeUrl("liveBroadcasts", [("part", "snippet,contentDetails,status")])
@@ -314,7 +314,7 @@ class YouTubeApi {
             "snippet": [
                 "title": text.title,
                 "description": text.description,
-                "scheduledStartTime": (startNow ? Date() : details.startTime).ISO8601Format(),
+                "scheduledStartTime": startTime.ISO8601Format(),
             ],
             "status": [
                 "privacyStatus": details.visibility.rawValue,
@@ -471,6 +471,32 @@ class YouTubeApi {
         }
     }
 
+    func listLiveBroadcasts(ids: [String],
+                            onCompleted: @escaping (NetworkResponse<YouTubeApiLiveBroadcastListResponse>) -> Void)
+    {
+        let subPath = makeUrl("liveBroadcasts", [
+            ("part", "snippet,contentDetails,status"),
+            ("id", ids.joined(separator: ",")),
+        ])
+        doGet(subPath: subPath) {
+            switch $0 {
+            case let .success(data):
+                if let response = try? JSONDecoder().decode(
+                    YouTubeApiLiveBroadcastListResponse.self,
+                    from: data
+                ) {
+                    onCompleted(.success(response))
+                } else {
+                    onCompleted(.error)
+                }
+            case .authError:
+                onCompleted(.authError)
+            case .error:
+                onCompleted(.error)
+            }
+        }
+    }
+
     func deleteLiveBroadcast(id: String, onCompleted: @escaping (NetworkResponse<Void>) -> Void) {
         let subPath = makeUrl("liveBroadcasts", [("id", id)])
         doDelete(subPath: subPath) {
@@ -496,6 +522,20 @@ class YouTubeApi {
             case .success:
                 onCompleted(true)
             default:
+                onCompleted(false)
+            }
+        }
+    }
+
+    func unbindLiveBroadcast(id: String, onCompleted: @escaping (Bool) -> Void) {
+        let subPath = makeUrl("liveBroadcasts/bind", [
+            ("id", id),
+            ("part", "snippet,contentDetails,status"),
+        ])
+        doPost(subPath: subPath, body: Data()) {
+            if case .success = $0 {
+                onCompleted(true)
+            } else {
                 onCompleted(false)
             }
         }

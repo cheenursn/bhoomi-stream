@@ -77,14 +77,22 @@ extension Model {
 
     func endYouTubeBroadcast() {
         clearPause()
-        _ = stopStream()
+        endStreamWithSummary()
         let stream = stream
         guard stream.youTubeBroadcast.enabled, let videoId = stream.getYouTubeVideoIds().last else {
             return
         }
+        streamSummary.broadcast = .ending
         getYouTubeApi(stream: youTubeAccount) { youTubeApi in
-            youTubeApi?.transitionLiveBroadcast(id: videoId, status: "complete") { ok in
+            guard let youTubeApi else {
+                self.streamSummary.broadcast = .failed
+                self.makeErrorToast(title: String(localized: "Couldn't end the YouTube broadcast"),
+                                    subTitle: String(localized: "End it in YouTube Studio."))
+                return
+            }
+            youTubeApi.transitionLiveBroadcast(id: videoId, status: "complete") { ok in
                 logger.info("youtube-broadcast: End \(videoId) \(ok)")
+                self.streamSummary.broadcast = ok ? .ended : .failed
                 if ok {
                     self.makeToast(title: String(localized: "YouTube broadcast ended"))
                     self.addYouTubeChaptersWithToast(stream: stream, videoId: videoId)

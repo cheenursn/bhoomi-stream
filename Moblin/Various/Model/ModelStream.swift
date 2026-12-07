@@ -97,6 +97,7 @@ extension Model {
         streaming = true
         streamTotalBytes = 0
         updateScreenAutoOff()
+        startStreamSession()
         startNetStream()
         startFetchingYouTubeChatVideoId()
         reloadViewers()
@@ -146,6 +147,7 @@ extension Model {
             streamingHistory.append(stream: streamingHistoryStream)
             streamingHistory.store()
         }
+        finishStreamSession()
         return true
     }
 
@@ -427,8 +429,10 @@ extension Model {
             processor = nil
             return
         }
+        let outerScreenDrawable = outerScreenDrawable()
         processorControlQueue.async {
             processor.setDrawable(drawable: self.streamPreviewView)
+            processor.setOuterScreenDrawable(drawable: outerScreenDrawable)
             processor.setExternalDisplayDrawable(drawable: self.externalDisplayStreamPreviewView)
             DispatchQueue.main.async {
                 self.processor = processor
@@ -568,6 +572,7 @@ extension Model {
         makeYouAreLiveToast()
         streamStartTime = .now
         streamState = .connected
+        streamSession?.connected(now: Date())
         updateStreamUptime(now: .now)
     }
 
@@ -582,6 +587,7 @@ extension Model {
         }
         if streamState == .connected {
             streamTotalBytes += UInt64(media.streamTotal())
+            streamSession?.disconnected(now: Date())
             makeFffffToast(subTitle: subTitle)
         } else if streamState == .connecting {
             makeConnectFailureToast(subTitle: subTitle)
@@ -599,6 +605,7 @@ extension Model {
             return
         }
         logger.info("stream: Mobcam disconnected with reason: \(reason)")
+        streamSession?.disconnected(now: Date())
         streamState = .connecting
         streamStartTime = nil
         updateStreamUptime(now: .now)

@@ -98,6 +98,7 @@ extension Model {
         }
         currentRecording = recordingsStorage.createRecording(recording: stream.recording.clone())
         recordingHealth.fileChanged()
+        streamSession?.recordingStarted(url: currentRecording?.url())
         if currentRecording == nil {
             setIsRecording(value: false)
             makeErrorToast(title: String(localized: "Recording stopped"),

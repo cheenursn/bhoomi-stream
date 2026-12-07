@@ -157,6 +157,14 @@ private struct ExternalDisplayContentView: View {
     }
 }
 
+struct OuterScreenToggleView: View {
+    @ObservedObject var database: Database
+
+    var body: some View {
+        Toggle("Show picture on outer screen", isOn: $database.outerScreenPreview)
+    }
+}
+
 struct DisplaySettingsView: View {
     @EnvironmentObject var model: Model
     @ObservedObject var database: Database
@@ -196,6 +204,9 @@ struct DisplaySettingsView: View {
                         Text("Local overlays")
                     }
                     ExternalDisplayContentView(model: model, database: database)
+                    if isOuterScreenSupported() {
+                        OuterScreenToggleView(database: database)
+                    }
                     NavigationLink {
                         LocalOverlaysNetworkInterfaceNamesSettingsView(model: model, database: database)
                     } label: {
