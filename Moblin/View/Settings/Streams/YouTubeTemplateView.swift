@@ -1,41 +1,5 @@
 import SwiftUI
 
-private let titleItems: [PanchangamItem] = [
-    .tamildate,
-    .varam,
-    .observance,
-    .tithi,
-    .nakshatram,
-    .paksham,
-    .tamilyear,
-]
-
-private func itemName(_ item: PanchangamItem) -> String {
-    switch item {
-    case .tamildate:
-        String(localized: "Tamil month and date")
-    case .observance:
-        String(localized: "Observance")
-    case .tithi:
-        String(localized: "Tithi")
-    case .nakshatram:
-        String(localized: "Nakshatram")
-    default:
-        item.toString()
-    }
-}
-
-private func placeholderName(_ item: PanchangamItem) -> String {
-    switch item {
-    case .tamildate:
-        "tamilDate"
-    case .tamilyear:
-        "tamilYear"
-    default:
-        item.rawValue
-    }
-}
-
 struct YouTubeTitlePreviewView: View {
     @EnvironmentObject var model: Model
     @ObservedObject var details: YouTubeBroadcastDetails
@@ -77,40 +41,15 @@ struct YouTubeTitlePreviewView: View {
 struct YouTubeTitleTemplateView: View {
     @ObservedObject var details: YouTubeBroadcastDetails
 
-    private func append(_ text: String) {
-        let title = details.title.trim()
-        details.title = title.isEmpty ? text : "\(title) | \(text)"
-    }
-
-    private func itemButtons(suffix: String) -> some View {
-        ForEach(titleItems, id: \.self) { item in
-            Button(itemName(item)) {
-                append("{\(placeholderName(item))\(suffix)}")
-            }
-        }
-    }
-
     var body: some View {
         if !hasYouTubePlaceholders(details.title) {
             Button {
-                append(youTubeTitlePanchangamSuffix)
+                details.title = appendKeyword(youTubeTitlePanchangamSuffix, to: details.title, target: .title)
             } label: {
                 Label("Add Tamil date and observance", systemImage: "wand.and.stars")
             }
         }
-        Menu {
-            Menu("Tamil") {
-                itemButtons(suffix: "")
-            }
-            Menu("English") {
-                itemButtons(suffix: ":en")
-            }
-            Button("Date") {
-                append("{date}")
-            }
-        } label: {
-            Label("Add to title", systemImage: "plus")
-        }
+        KeywordHelpLinkView(target: .title, text: $details.title)
         if hasYouTubePlaceholders(details.title) {
             YouTubeTitlePreviewView(details: details) {
                 details.startNow ? Date() : details.startTime
@@ -133,5 +72,6 @@ struct YouTubeDescriptionTemplateView: View {
                 Label("Add panchangam to description", systemImage: "wand.and.stars")
             }
         }
+        KeywordHelpLinkView(target: .description, text: $details.description)
     }
 }

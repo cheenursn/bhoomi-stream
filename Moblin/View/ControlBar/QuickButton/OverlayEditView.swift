@@ -27,6 +27,9 @@ private struct OverlayTextLayerEditView: View {
                 .onChange(of: text.formatString) { _ in
                     model.textWidgetTextChanged(widget: widget)
                 }
+            KeywordHelpLinkView(target: .overlay, text: $text.formatString) {
+                model.textWidgetTextChanged(widget: widget)
+            }
             HStack {
                 Text("Size")
                 Slider(value: $text.fontSizeFloat, in: 10 ... 200, step: 5)
