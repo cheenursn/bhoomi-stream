@@ -181,6 +181,22 @@ extension Model {
                                 startNow: Bool? = nil,
                                 onCompleted: @escaping (String?) -> Void)
     {
+        let startNow = startNow ?? details.startNow
+        makeYouTubeBroadcastText(details: details, date: startNow ? Date() : details.startTime) { text in
+            self.createYouTubeBroadcast(stream: stream,
+                                        details: details,
+                                        text: text,
+                                        startNow: startNow,
+                                        onCompleted: onCompleted)
+        }
+    }
+
+    private func createYouTubeBroadcast(stream: SettingsStream,
+                                        details: YouTubeBroadcastDetails,
+                                        text: YouTubeBroadcastText,
+                                        startNow: Bool,
+                                        onCompleted: @escaping (String?) -> Void)
+    {
         getYouTubeApi(stream: youTubeAccount) { youTubeApi in
             guard let youTubeApi else {
                 onCompleted(String(localized: "Sign in under YouTube account first."))
@@ -199,7 +215,7 @@ extension Model {
                     onCompleted(String(localized: "No stream key found on your channel."))
                     return
                 }
-                youTubeApi.insertLiveBroadcast(details: details, startNow: startNow ?? details.startNow) { response in
+                youTubeApi.insertLiveBroadcast(details: details, text: text, startNow: startNow) { response in
                     guard case let .success(broadcast) = response else {
                         logger.info("youtube-broadcast: Insert broadcast failed")
                         onCompleted(String(localized: "YouTube refused to create the broadcast."))
@@ -218,6 +234,7 @@ extension Model {
                         self.finishYouTubeBroadcast(youTubeApi: youTubeApi,
                                                     videoId: broadcast.id,
                                                     details: details,
+                                                    text: text,
                                                     onCompleted: onCompleted)
                     }
                 }
@@ -228,11 +245,12 @@ extension Model {
     private func finishYouTubeBroadcast(youTubeApi: YouTubeApi,
                                         videoId: String,
                                         details: YouTubeBroadcastDetails,
+                                        text: YouTubeBroadcastText,
                                         onCompleted: @escaping (String?) -> Void)
     {
         youTubeApi.updateVideoCategoryAndTags(videoId: videoId,
-                                              title: details.title.isEmpty ? "Live" : details.title,
-                                              description: details.description,
+                                              title: text.title,
+                                              description: text.description,
                                               categoryId: details.category.rawValue,
                                               tags: details.tagList())
         { categoryOk in

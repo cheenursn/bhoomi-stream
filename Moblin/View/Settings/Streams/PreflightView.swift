@@ -100,6 +100,17 @@ struct PreflightView: View {
                     Text("All set.")
                 }
             }
+            if stream.youTubeBroadcast.enabled, stream.youTubeBroadcast.startNow {
+                Section {
+                    YouTubeTitlePreviewView(details: stream.youTubeBroadcast) {
+                        Date()
+                    }
+                } header: {
+                    Text("YouTube title")
+                } footer: {
+                    Text("A broadcast that is still open keeps its current title.")
+                }
+            }
             PreflightBackupView(recording: stream.recording) {
                 model.updatePreflightStorage(preflight, stream: stream)
             }

@@ -305,14 +305,15 @@ class YouTubeApi {
     }
 
     func insertLiveBroadcast(details: YouTubeBroadcastDetails,
+                             text: YouTubeBroadcastText,
                              startNow: Bool,
                              onCompleted: @escaping (NetworkResponse<YouTubeApiLiveBroadcast>) -> Void)
     {
         let subPath = makeUrl("liveBroadcasts", [("part", "snippet,contentDetails,status")])
         let body: [String: Any] = [
             "snippet": [
-                "title": details.title,
-                "description": details.description,
+                "title": text.title,
+                "description": text.description,
                 "scheduledStartTime": (startNow ? Date() : details.startTime).ISO8601Format(),
             ],
             "status": [

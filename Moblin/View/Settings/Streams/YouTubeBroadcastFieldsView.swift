@@ -27,8 +27,16 @@ struct YouTubeBroadcastFieldsView: View {
         if details.enabled {
             Section {
                 TextField("Title", text: $details.title)
+                YouTubeTitleTemplateView(details: details)
+            } header: {
+                Text("Title")
+            } footer: {
+                Text("Parts in curly brackets are filled in when the broadcast is created. Days without an observance leave it out.")
+            }
+            Section {
                 TextField("Description", text: $details.description, axis: .vertical)
                     .lineLimit(3 ... 8)
+                YouTubeDescriptionTemplateView(details: details)
                 Picker("Visibility", selection: $details.visibility) {
                     ForEach(YouTubeApiLiveBroadcaseVisibility.allCases, id: \.self) {
                         Text($0.toString())
