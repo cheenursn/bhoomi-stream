@@ -49,8 +49,8 @@ extension FileManager {
     }
 }
 
-func getAvailableDiskSpace() -> UInt64? {
-    guard let attributes = try? FileManager.default.attributesOfFileSystem(forPath: URL.homeDirectory.path())
+func getAvailableDiskSpace(url: URL = .homeDirectory) -> UInt64? {
+    guard let attributes = try? FileManager.default.attributesOfFileSystem(forPath: url.path(percentEncoded: false))
     else {
         return nil
     }

@@ -47,6 +47,25 @@ private struct PreflightRowView: View {
     }
 }
 
+private struct PreflightBackupView: View {
+    @ObservedObject var recording: SettingsStreamRecording
+    let onChange: () -> Void
+
+    var body: some View {
+        Section {
+            Toggle("Backup recording", isOn: Binding(get: {
+                recording.autoStartRecording
+            }, set: { value in
+                recording.autoStartRecording = value
+                recording.autoStopRecording = value
+                onChange()
+            }))
+        } footer: {
+            Text("Records while you are live, even if the network drops. Find the files in Settings → Recordings.")
+        }
+    }
+}
+
 struct PreflightView: View {
     @EnvironmentObject var model: Model
     @ObservedObject var stream: SettingsStream
@@ -81,6 +100,10 @@ struct PreflightView: View {
                     Text("All set.")
                 }
             }
+            PreflightBackupView(recording: stream.recording) {
+                model.updatePreflightStorage(preflight, stream: stream)
+            }
+            .disabled(model.isLive)
             Section {
                 Button {
                     preflight.cancel()

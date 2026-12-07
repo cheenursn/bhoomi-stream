@@ -23,12 +23,13 @@ struct ThermalCase: CustomTestStringConvertible {
 }
 
 struct StorageCase: CustomTestStringConvertible {
-    let freeBytes: Int64?
+    let freeBytes: UInt64?
     let bitrate: UInt32
+    var backup = true
     let expected: PreflightStatus
 
     var testDescription: String {
-        "\(freeBytes ?? -1) bytes at \(bitrate)"
+        "\(freeBytes ?? 0) bytes at \(bitrate) backup \(backup)"
     }
 }
 
@@ -99,10 +100,12 @@ struct ModelPreflightSuite {
         StorageCase(freeBytes: 4_000_000_000, bitrate: 6_000_000, expected: .warning),
         StorageCase(freeBytes: 1_000_000_000, bitrate: 6_000_000, expected: .failed),
         StorageCase(freeBytes: nil, bitrate: 6_000_000, expected: .skipped),
+        StorageCase(freeBytes: 50_000_000_000, bitrate: 6_000_000, backup: false, expected: .skipped),
     ])
     func storage(_ testCase: StorageCase) {
-        #expect(preflightStorage(freeBytes: testCase.freeBytes, bitrate: testCase.bitrate).status
-            == testCase.expected)
+        #expect(preflightStorage(freeBytes: testCase.freeBytes,
+                                 bitrate: testCase.bitrate,
+                                 backup: testCase.backup).status == testCase.expected)
     }
 
     @Test(arguments: [

@@ -95,12 +95,17 @@ func preflightTemperature(_ state: ProcessInfo.ThermalState) -> PreflightResult 
     }
 }
 
-func preflightStorage(freeBytes: Int64?, bitrate: UInt32) -> PreflightResult {
+func preflightStorage(freeBytes: UInt64?, bitrate: UInt32, backup: Bool) -> PreflightResult {
     guard let freeBytes, bitrate > 0 else {
         return PreflightResult(status: .skipped, detail: String(localized: "Not available"))
     }
     let gigabytes = String(format: "%.1f GB", Double(freeBytes) / 1_000_000_000)
-    let hours = Double(freeBytes) * 8 / Double(bitrate) / 3600
+    guard backup else {
+        return PreflightResult(status: .skipped,
+                               detail: String(localized: "\(gigabytes) free. Backup recording is off."))
+    }
+    let usableBytes = max(Double(freeBytes) - Double(recordingReservedBytes), 0)
+    let hours = usableBytes * 8 / Double(bitrate) / 3600
     let hoursText = String(format: "%.1f", hours)
     if hours < 1 {
         return PreflightResult(status: .failed,
@@ -318,16 +323,27 @@ extension Model {
         preflight.set(.temperature,
                       preflightTemperature(ProcessInfo.processInfo.thermalState),
                       generation: generation)
-        let freeBytes = try? URL(fileURLWithPath: NSHomeDirectory())
-            .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-            .volumeAvailableCapacityForImportantUsage
-        preflight.set(.storage,
-                      preflightStorage(freeBytes: freeBytes, bitrate: stream.bitrate),
-                      generation: generation)
+        updatePreflightStorage(preflight, stream: stream)
         preflight.checkNetwork(generation: generation)
         preflight.checkServer(url: stream.url, generation: generation)
         preflight.checkUpload(bitrate: stream.bitrate, generation: generation)
         checkYouTubeForPreflight(preflight, stream: stream, generation: generation)
+    }
+
+    func updatePreflightStorage(_ preflight: Preflight, stream: SettingsStream) {
+        let recording = stream.recording
+        guard recording.isDefaultRecordingPath() || !recording.autoStartRecording else {
+            preflight.results[.storage] = PreflightResult(
+                status: .skipped,
+                detail: String(localized: "Recording to another folder, space not checked")
+            )
+            return
+        }
+        preflight.results[.storage] = preflightStorage(
+            freeBytes: getAvailableDiskSpace(),
+            bitrate: estimatedRecordingBitrate(recording: recording, streamBitrate: stream.bitrate),
+            backup: recording.autoStartRecording
+        )
     }
 
     private func checkYouTubeForPreflight(_ preflight: Preflight, stream: SettingsStream, generation: Int) {

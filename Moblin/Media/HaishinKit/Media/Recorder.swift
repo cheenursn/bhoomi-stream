@@ -64,6 +64,7 @@ final class Recorder: NSObject, @unchecked Sendable {
     private var videoOutputSettings: [String: Any] = [:]
     private var fileHandle: FileHandle?
     private var initSegment: Data?
+    private var fileWriterId: ObjectIdentifier?
     private var outputChannelsMap: [Int: Int] = [0: 0, 1: 1]
     private var writer: AVAssetWriter?
     private var audioWriterInput: (any WriterInput)?
@@ -120,11 +121,20 @@ final class Recorder: NSObject, @unchecked Sendable {
                 try? Data().write(to: url)
                 self.fileHandle = FileHandle(forWritingAtPath: url.path)
                 if let initSegment = self.initSegment {
-                    self.fileHandle?.write(initSegment)
+                    self.writeToFile(initSegment)
                 }
             } else {
                 self.fileHandle = nil
             }
+        }
+    }
+
+    private func writeToFile(_ data: Data) {
+        do {
+            try fileHandle?.write(contentsOf: data)
+        } catch {
+            logger.info("recorder: File write failed with \(error.localizedDescription)")
+            fileHandle = nil
         }
     }
 
@@ -491,6 +501,10 @@ final class Recorder: NSObject, @unchecked Sendable {
         writer?.preferredOutputSegmentInterval = CMTime(seconds: 2)
         writer?.delegate = self
         writer?.initialSegmentStartTime = .zero
+        let writerId = writer.map { ObjectIdentifier($0) }
+        fileWriterQueue.async {
+            self.fileWriterId = writerId
+        }
         setUrl(url: url)
     }
 
@@ -541,13 +555,17 @@ final class Recorder: NSObject, @unchecked Sendable {
 }
 
 extension Recorder: AVAssetWriterDelegate {
-    func assetWriter(_: AVAssetWriter,
+    func assetWriter(_ writer: AVAssetWriter,
                      didOutputSegmentData segmentData: Data,
                      segmentType: AVAssetSegmentType,
                      segmentReport: AVAssetSegmentReport?)
     {
+        let writerId = ObjectIdentifier(writer)
         fileWriterQueue.async {
-            self.fileHandle?.write(segmentData)
+            guard writerId == self.fileWriterId else {
+                return
+            }
+            self.writeToFile(segmentData)
             if segmentType == .initialization {
                 self.initSegment = segmentData
             }

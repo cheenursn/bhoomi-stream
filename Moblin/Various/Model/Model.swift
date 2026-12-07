@@ -614,6 +614,7 @@ final class Model: NSObject, ObservableObject {
     var streamStartTime: ContinuousClock.Instant?
     var isRecorderRecording = false
     var currentRecording: Recording?
+    var recordingHealth = RecordingHealth()
     let recording = RecordingProvider()
     var streamUptime = StreamUptimeProvider()
     let audio = AudioProvider()
@@ -2014,7 +2015,7 @@ final class Model: NSObject, ObservableObject {
         moblink.streamer?.updateStatus()
         updateTwitchStream(monotonicNow: monotonicNow)
         updateYouTubeStream(monotonicNow: monotonicNow)
-        updateAvailableDiskSpace()
+        updateRecordingHealth()
         tryToFetchYouTubeVideoId()
         keepSpeakerAlive(now: monotonicNow)
     }
@@ -2038,21 +2039,6 @@ final class Model: NSObject, ObservableObject {
         periodicTimer10s.stop()
         if !keepBatteryLevelRunning {
             periodicTimerBatteryLevel.stop()
-        }
-    }
-
-    private func updateAvailableDiskSpace() {
-        guard isRecording, let available = getAvailableDiskSpace() else {
-            return
-        }
-        if available < 1_000_000_000 {
-            stopRecording(toastTitle: String(localized: "‼️ Low on disk. Stopping recording. ‼️"),
-                          toastSubTitle: String(localized: "Please delete recordings and other big files"))
-        } else if available < 2_000_000_000 {
-            makeToast(
-                title: String(localized: "⚠️ Low on disk ⚠️"),
-                subTitle: String(localized: "Please delete recordings and other big files")
-            )
         }
     }
 

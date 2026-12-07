@@ -679,8 +679,8 @@ class SettingsStreamRecording: Codable, ObservableObject {
     @Published var videoBitrate: UInt32 = 0
     @Published var maxKeyFrameInterval: Int32 = 0
     @Published var audioBitrate: UInt32 = 128_000
-    @Published var autoStartRecording: Bool = false
-    @Published var autoStopRecording: Bool = false
+    @Published var autoStartRecording: Bool = true
+    @Published var autoStopRecording: Bool = true
     @Published var cleanRecordings: Bool = false
     @Published var cleanSnapshots: Bool = false
     @Published var recordingPath: Data?

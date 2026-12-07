@@ -12,6 +12,7 @@ extension Model {
             return
         }
         setIsRecording(value: true)
+        recordingHealth = RecordingHealth()
         if !resumeRecording() {
             if stream.recording.isDefaultRecordingPath() {
                 makeErrorToast(title: String(localized: "Failed to start recording"))
@@ -40,6 +41,7 @@ extension Model {
 
     func resumeRecording() -> Bool {
         currentRecording = recordingsStorage.createRecording(recording: stream.recording.clone())
+        recordingHealth.fileChanged()
         if currentRecording == nil {
             return false
         }

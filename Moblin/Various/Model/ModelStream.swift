@@ -100,9 +100,7 @@ extension Model {
         startNetStream()
         startFetchingYouTubeChatVideoId()
         reloadViewers()
-        if stream.recording.autoStartRecording {
-            startRecording()
-        }
+        startBackupRecordingIfNeeded()
         if stream.obsAutoStartStream {
             obsStartStream()
         }
@@ -380,6 +378,7 @@ extension Model {
         ])
         updateAudioGain()
         updateMicDelay()
+        continueRecordingInNewFileIfNeeded()
         startRecorderIfNeeded()
         reloadConnections()
         resetChat()
