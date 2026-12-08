@@ -104,6 +104,10 @@ extension Model {
         setSlokaPosition(SlokaPosition(verse: sloka.position.verse, shown: false))
     }
 
+    func finishSloka() {
+        setSlokaPosition(SlokaPosition())
+    }
+
     func showNextSlokaVerse() {
         guard let selected = selectedSloka() else {
             return

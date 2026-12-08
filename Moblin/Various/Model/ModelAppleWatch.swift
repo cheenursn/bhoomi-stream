@@ -6,7 +6,7 @@ extension Model {
         WCSession.default.activationState == .activated && WCSession.default.isReachable
     }
 
-    private func sendMessageToWatch(
+    func sendMessageToWatch(
         type: WatchMessageToWatch,
         data: Any,
         replyHandler: (([String: Any]) -> Void)? = nil,
@@ -45,6 +45,7 @@ extension Model {
             sendIsMutedToWatch(isMuteOn: audio.muted)
             sendViewerCountWatch()
             sendScoreboardPlayersToWatch()
+            sendStateToWatch(force: true)
             if let widget = getEnabledScoreboardWidgetsInSelectedScene()
                 .filter({ $0.scoreboard.sport == .padel || $0.scoreboard.sport == .generic })
                 .first
@@ -434,9 +435,9 @@ extension Model: WCSessionDelegate {
             if self.isWatchRemoteControl() {
                 self.remoteControlAssistantSetLive(on: value)
             } else if value {
-                self.startStream()
+                self.goLiveFromWatch(scheduledId: self.dueScheduledBroadcastForWatch()?.id)
             } else {
-                _ = self.stopStream()
+                self.endStreamFromWatch()
             }
         }
     }
@@ -628,7 +629,9 @@ extension Model: WCSessionDelegate {
         case .setIsMuted:
             handleSetIsMuted(data)
         case .keepAlive:
-            break
+            handleKeepAlive()
+        case .action:
+            handleAction(data)
         case .skipCurrentChatTextToSpeechMessage:
             handleSkipCurrentChatTextToSpeechMessage()
         case .setZoom:

@@ -456,7 +456,11 @@ class WatchModel: NSObject, ObservableObject {
 
     func keepAlive() {
         let message = WatchMessageFromWatch.pack(type: .keepAlive, data: true)
-        WCSession.default.sendMessage(message, replyHandler: nil)
+        WCSession.default.sendMessage(message, replyHandler: nil) { _ in
+            DispatchQueue.main.async {
+                self.setPhoneReachable(false)
+            }
+        }
     }
 
     func skipCurrentChatTextToSpeechMessage() {
@@ -621,6 +625,8 @@ extension WatchModel: WCSessionDelegate {
                     try self.handleRemoveScoreboard(data)
                 case .scoreboardPlayers:
                     try self.handleScoreboardPlayers(data)
+                case .state:
+                    try self.handleState(data)
                 }
             } catch {}
         }

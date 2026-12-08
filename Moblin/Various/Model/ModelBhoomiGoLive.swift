@@ -2,6 +2,7 @@ import Foundation
 
 extension Model {
     func goLive(stream: SettingsStream, scheduled: SettingsYouTubeScheduledBroadcast? = nil) {
+        goLiveStartTime = .now
         let broadcast = stream.youTubeBroadcast
         logger.info("youtube-broadcast: Go live \(stream.name), options \(broadcast.enabled), scheduled \(scheduled?.id ?? "-")")
         guard broadcast.enabled else {
@@ -37,6 +38,7 @@ extension Model {
         openScheduledYouTubeBroadcast(stream: stream, broadcast: scheduled) { error in
             if let error {
                 logger.info("youtube-schedule: Failed: \(error)")
+                self.goLiveStartTime = nil
                 self.makeErrorToast(title: String(localized: "Not live. Couldn't open the scheduled broadcast"),
                                     subTitle: String(localized: "\(error) Try again, or choose New broadcast."))
                 return
@@ -61,6 +63,7 @@ extension Model {
     }
 
     private func goLiveNow(stream: SettingsStream) {
+        goLiveStartTime = nil
         guard stream.id != self.stream.id else {
             startStream()
             return

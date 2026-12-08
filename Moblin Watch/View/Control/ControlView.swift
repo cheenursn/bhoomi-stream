@@ -108,18 +108,6 @@ private struct ControlSaveReplayView: View {
     }
 }
 
-private struct ControlCreateStreamMarkersView: View {
-    @EnvironmentObject var model: WatchModel
-
-    var body: some View {
-        Button {
-            model.createStreamMarker()
-        } label: {
-            Text("Create stream marker")
-        }
-    }
-}
-
 private struct ControlWorkoutView: View {
     @ObservedObject var model: WatchModel
     @ObservedObject var control: Control
@@ -159,6 +147,8 @@ class Control: ObservableObject {
     @Published var isRecording = false
     @Published var isMuted = false
     @Published var workoutActive = false
+    @Published var state = WatchProtocolState()
+    @Published var phoneReachable = true
 }
 
 struct ControlView: View {
@@ -167,14 +157,22 @@ struct ControlView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 10) {
-                ControlLiveView(model: model, control: model.control)
+                PhoneUnreachableView(control: model.control)
+                if model.viaRemoteControl {
+                    ControlLiveView(model: model, control: model.control)
+                } else {
+                    ControlBroadcastView(model: model, control: model.control)
+                }
                 ControlRecordingView(model: model, control: model.control)
                 ControlMutedView(model: model, control: model.control)
+                if !model.viaRemoteControl {
+                    ControlCameraView(model: model, control: model.control)
+                    ControlImageStepsView(model: model, control: model.control)
+                }
                 ControlInstantReplayView()
                 ControlSaveReplayView()
                 if !model.viaRemoteControl {
                     ControlSkipCurrentTtsView()
-                    ControlCreateStreamMarkersView()
                 }
                 ControlWorkoutView(model: model, control: model.control)
                 Spacer()

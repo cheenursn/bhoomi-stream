@@ -23,6 +23,7 @@ enum WatchMessageToWatch: String {
     case genericScoreboard
     case removeScoreboard
     case scoreboardPlayers
+    case state
 
     static func pack(type: WatchMessageToWatch, data: Any) -> [String: Any] {
         [
@@ -57,6 +58,7 @@ enum WatchMessageFromWatch: String {
     case createStreamMarker
     case instantReplay
     case saveReplay
+    case action
 
     static func pack(type: WatchMessageFromWatch, data: Any) -> [String: Any] {
         [
@@ -247,6 +249,72 @@ struct WatchProtocolScoreboardPlayer: Codable {
 
 struct WatchProtocolInstantReplay: Codable {
     let duration: Int
+}
+
+struct WatchProtocolSloka: Codable, Equatable {
+    var id: UUID
+    var name: String
+    var verse: Int
+    var count: Int
+    var text: String
+    var shown: Bool
+
+    func isLastVerse() -> Bool {
+        verse + 1 >= count
+    }
+
+    func nextAction() -> WatchProtocolAction {
+        isLastVerse() ? .finishSloka(slokaId: id) : .showSlokaVerse(slokaId: id, verse: verse + 1)
+    }
+
+    func previousAction() -> WatchProtocolAction {
+        .showSlokaVerse(slokaId: id, verse: max(verse - 1, 0))
+    }
+}
+
+struct WatchProtocolSlokaName: Codable, Equatable, Identifiable {
+    var id: UUID
+    var name: String
+}
+
+struct WatchProtocolState: Codable, Equatable {
+    var streamName = ""
+    var phoneAppOpen = false
+    var goingLive = false
+    var paused = false
+    var youTubeBroadcast = false
+    var canStartBroadcast = false
+    var scheduledId: String?
+    var scheduledTitle: String?
+    var moments = 0
+    var torch = false
+    var imageStep: Int?
+    var imageStepCount = 0
+    var slokas: [WatchProtocolSlokaName] = []
+    var sloka: WatchProtocolSloka?
+
+    func nextImageStepAction() -> WatchProtocolAction {
+        guard let imageStep else {
+            return .showImageStep(index: 0)
+        }
+        return imageStep + 1 < imageStepCount ? .showImageStep(index: imageStep + 1) : .hideImageSteps
+    }
+}
+
+enum WatchProtocolAction: Codable, Equatable {
+    case goLive(scheduledId: String?)
+    case endBroadcast
+    case disconnect
+    case startBroadcast
+    case setPaused(Bool)
+    case setTorch(Bool)
+    case snapshot
+    case selectSloka(slokaId: UUID)
+    case showSlokaVerse(slokaId: UUID, verse: Int)
+    case hideSloka
+    case finishSloka(slokaId: UUID)
+    case showImageStep(index: Int)
+    case hideImageSteps
 }
 
 extension WatchProtocolColor {

@@ -562,6 +562,8 @@ final class Model: NSObject, ObservableObject {
     let externalDisplay = ExternalDisplay()
     let outerScreen = OuterScreen()
     let sloka = SlokaProvider()
+    let watchState = WatchStateProvider()
+    var goLiveStartTime: ContinuousClock.Instant?
     let tesla = Tesla()
     let debugOverlay = DebugOverlayProvider()
     let stealthMode = StealthMode()
