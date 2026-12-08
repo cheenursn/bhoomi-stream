@@ -171,6 +171,15 @@ struct DisplaySettingsView: View {
 
     var body: some View {
         Form {
+            if isOuterScreenSupported() {
+                Section {
+                    OuterScreenToggleView(database: database)
+                } header: {
+                    Text("Outer screen")
+                } footer: {
+                    Text("The people you film see what viewers see. Uses more battery.")
+                }
+            }
             Section {
                 NavigationLink {
                     QuickButtonsSettingsView(model: model, showAll: true)
@@ -204,9 +213,6 @@ struct DisplaySettingsView: View {
                         Text("Local overlays")
                     }
                     ExternalDisplayContentView(model: model, database: database)
-                    if isOuterScreenSupported() {
-                        OuterScreenToggleView(database: database)
-                    }
                     NavigationLink {
                         LocalOverlaysNetworkInterfaceNamesSettingsView(model: model, database: database)
                     } label: {
