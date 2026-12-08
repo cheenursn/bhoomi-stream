@@ -72,7 +72,7 @@ extension Model {
                 self.applyStreamShapeForPosture()
             }
         }
-        let unsupported = posture != nil
+        let unsupported = posture != nil && !outerScreen.visible
             && [.portraitUpsideDown, .landscapeRight].contains(UIDevice.current.orientation)
         if orientation.unsupportedUnfoldedPosition != unsupported {
             orientation.unsupportedUnfoldedPosition = unsupported

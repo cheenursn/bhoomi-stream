@@ -140,7 +140,7 @@ extension Model {
         if stream.portrait {
             focusPointOfInterest.x = focusPoint.y
             focusPointOfInterest.y = 1 - focusPoint.x
-        } else if getOrientation() == .landscapeRight {
+        } else if !isUnfoldedInnerDisplay(), getOrientation() == .landscapeRight {
             focusPointOfInterest.x = 1 - focusPoint.x
             focusPointOfInterest.y = 1 - focusPoint.y
         }

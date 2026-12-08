@@ -37,8 +37,15 @@ extension Model {
     }
 
     func setOuterScreenVisible(_ visible: Bool) {
-        logger.info("outer-screen: Visible \(visible)")
+        logger.info("outer-screen: Visible \(visible), device orientation \(UIDevice.current.orientation.rawValue)")
         outerScreen.visible = visible
+        if visible {
+            updateUnfoldedPosture()
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                self.updateUnfoldedPosture()
+            }
+        }
         guard let processor = media?.getProcessor() else {
             return
         }
