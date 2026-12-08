@@ -456,7 +456,7 @@ class WatchModel: NSObject, ObservableObject {
 
     func keepAlive() {
         let message = WatchMessageFromWatch.pack(type: .keepAlive, data: true)
-        WCSession.default.sendMessage(message, replyHandler: nil) { _ in
+        WCSession.default.sendMessage(message, replyHandler: nil) { @Sendable _ in
             DispatchQueue.main.async {
                 self.setPhoneReachable(false)
             }

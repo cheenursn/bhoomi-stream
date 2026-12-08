@@ -13,7 +13,7 @@ private class Cache {
         }
         waitingForResponse = true
         let message = WatchMessageFromWatch.pack(type: .getImage, data: url.absoluteString)
-        WCSession.default.sendMessage(message, replyHandler: { message in
+        WCSession.default.sendMessage(message, replyHandler: { @Sendable message in
             guard let data = message["data"] as? Data else {
                 return
             }
@@ -28,7 +28,7 @@ private class Cache {
                     self.fetchImage(url)
                 }
             }
-        }, errorHandler: { _ in
+        }, errorHandler: { @Sendable _ in
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                 self.waitingForResponse = false
                 self.waiters.removeAll()

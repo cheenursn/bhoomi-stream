@@ -26,7 +26,7 @@ extension WatchModel {
         }
         WKInterfaceDevice.current().play(.click)
         let message = WatchMessageFromWatch.pack(type: .action, data: data)
-        WCSession.default.sendMessage(message, replyHandler: nil) { _ in
+        WCSession.default.sendMessage(message, replyHandler: nil) { @Sendable _ in
             DispatchQueue.main.async {
                 WKInterfaceDevice.current().play(.failure)
                 self.setPhoneReachable(false)
