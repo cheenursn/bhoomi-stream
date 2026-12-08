@@ -263,6 +263,8 @@ struct QuickButtonOverlaysView: View {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 12) {
                     cards(scenes: scenes)
+                    SlokaCardView(model: model, database: database, sloka: model.sloka)
+                        .padding(.horizontal, 12)
                     if sceneSelector.sceneIndex < scenes.count {
                         let scene = scenes[sceneSelector.sceneIndex]
                         OverlayInlineEditorView(model: model, scene: scene, wide: metrics.size.width > 520)

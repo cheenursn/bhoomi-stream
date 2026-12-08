@@ -86,6 +86,7 @@ class TextEffectFormatter {
     var ratings: [Int]
     var subtitles: [String?: Subtitles] = [:]
     var lapTimes: [[Double]]
+    var slokaLineFits: (String) -> Bool = { _ in true }
     var timerIndex = 0
     var stopwatchIndex = 0
     var checkboxIndex = 0
@@ -251,6 +252,8 @@ class TextEffectFormatter {
                 formatSystemMonitor(variables: variables)
             case let .panchangam(item, language):
                 appendTextPart(value: formatPanchangam(variables.panchangam, item, language, now: variables.date))
+            case .sloka:
+                formatSloka(variables: variables)
             }
             partId += 1
         }
@@ -709,6 +712,19 @@ class TextEffectFormatter {
             measurement = measurement.converted(to: .lightyears)
         }
         appendTextPart(value: lengthFormatter.string(from: measurement))
+    }
+
+    private func formatSloka(variables: Variables) {
+        let verseLines = variables.sloka
+            .components(separatedBy: "\n")
+            .flatMap { wrapSlokaLine($0, fits: slokaLineFits) }
+        for (index, verseLine) in verseLines.enumerated() {
+            if index > 0 {
+                formatNewLine()
+                partId += 1
+            }
+            appendTextPart(value: verseLine)
+        }
     }
 
     private func appendTextPart(value: String) {

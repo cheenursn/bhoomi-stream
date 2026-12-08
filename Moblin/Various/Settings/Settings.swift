@@ -1325,6 +1325,8 @@ class Database: Codable, ObservableObject {
     @Published var cameraControlsEnabled: Bool = false
     @Published var externalDisplayContent: SettingsExternalDisplayContent = .stream
     @Published var outerScreenPreview: Bool = false
+    @Published var slokas: [SettingsSloka] = []
+    @Published var selectedSlokaId: UUID?
     var cyclingPowerDevices: SettingsCyclingPowerDevices = .init()
     var cyclingPowerDevicesMigrated: Bool = false
     var bhoomiOverlaysAdded: Bool = false
@@ -1461,6 +1463,8 @@ class Database: Codable, ObservableObject {
         case cameraControlsEnabled
         case externalDisplayContent
         case outerScreenPreview
+        case slokas
+        case selectedSlokaId
         case cyclingPowerDevices
         case cyclingPowerDevicesMigrated
         case bhoomiOverlaysAdded
@@ -1563,6 +1567,8 @@ class Database: Codable, ObservableObject {
         try container.encode(.cameraControlsEnabled, cameraControlsEnabled)
         try container.encode(.externalDisplayContent, externalDisplayContent)
         try container.encode(.outerScreenPreview, outerScreenPreview)
+        try container.encode(.slokas, slokas)
+        try container.encode(.selectedSlokaId, selectedSlokaId)
         try container.encode(.cyclingPowerDevices, cyclingPowerDevices)
         try container.encode(.cyclingPowerDevicesMigrated, cyclingPowerDevicesMigrated)
         try container.encode(.bhoomiOverlaysAdded, bhoomiOverlaysAdded)
@@ -1688,6 +1694,8 @@ class Database: Codable, ObservableObject {
             .stream
         )
         outerScreenPreview = container.decode(.outerScreenPreview, Bool.self, false)
+        slokas = container.decode(.slokas, [SettingsSloka].self, [])
+        selectedSlokaId = container.decode(.selectedSlokaId, UUID?.self, nil)
         cyclingPowerDevices = container.decode(
             .cyclingPowerDevices,
             SettingsCyclingPowerDevices.self,

@@ -194,12 +194,17 @@ extension Model {
         }
     }
 
-    private func addOverlayLayer(_ widget: SettingsWidget, scene: SettingsScene, size: Double) {
+    private func addOverlayLayer(_ widget: SettingsWidget,
+                                 scene: SettingsScene,
+                                 size: Double,
+                                 alignment: SettingsAlignment = .center,
+                                 y: Double = 0)
+    {
         database.widgets.append(widget)
         let sceneWidget = SettingsSceneWidget(widget: widget)
-        sceneWidget.layout.alignment = .center
+        sceneWidget.layout.alignment = alignment
         sceneWidget.layout.x = 0
-        sceneWidget.layout.y = 0
+        sceneWidget.layout.y = y
         sceneWidget.layout.size = size
         sceneWidget.layout.updateXString()
         sceneWidget.layout.updateYString()
@@ -238,13 +243,31 @@ extension Model {
                             fontSize: 40)
     }
 
-    private func addOverlayTextLayer(scene: SettingsScene, name: String, format: String, fontSize: Int) {
+    func addOverlaySlokaLayer(scene: SettingsScene) {
+        addOverlayTextLayer(scene: scene,
+                            name: String(localized: "Sloka"),
+                            format: "{sloka}",
+                            fontSize: 40,
+                            textAlignment: .center,
+                            alignment: .bottomCenter,
+                            y: 10)
+    }
+
+    private func addOverlayTextLayer(scene: SettingsScene,
+                                     name: String,
+                                     format: String,
+                                     fontSize: Int,
+                                     textAlignment: SettingsHorizontalAlignment = .leading,
+                                     alignment: SettingsAlignment = .center,
+                                     y: Double = 0)
+    {
         let widget = SettingsWidget(name: makeUniqueName(name: name, existingNames: database.widgets))
         widget.type = .text
         widget.text.formatString = format
         widget.text.fontSize = fontSize
         widget.text.fontSizeFloat = Float(fontSize)
-        addOverlayLayer(widget, scene: scene, size: 100)
+        widget.text.horizontalAlignment = textAlignment
+        addOverlayLayer(widget, scene: scene, size: 100, alignment: alignment, y: y)
         textWidgetTextChanged(widget: widget)
     }
 

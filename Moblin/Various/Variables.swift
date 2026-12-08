@@ -51,4 +51,5 @@ struct Variables {
     let latestFollower: String
     let systemMonitor: String
     var panchangam: PanchangamDay?
+    var sloka: String = ""
 }

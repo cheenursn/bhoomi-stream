@@ -106,6 +106,7 @@ let overlayKeywordGroups: [OverlayKeywordGroup] = [
         OverlayKeyword(keyword: "{latestSubscriber}", description: String(localized: "Latest subscriber")),
     ]),
     OverlayKeywordGroup(name: String(localized: "Speech and extras"), keywords: [
+        OverlayKeyword(keyword: "{sloka}", description: String(localized: "Sloka verse being shown")),
         OverlayKeyword(keyword: "{subtitles}", description: String(localized: "Subtitles of what you say")),
         OverlayKeyword(keyword: "{checkbox}", description: String(localized: "Checkbox")),
         OverlayKeyword(keyword: "{rating}", description: String(localized: "Star rating")),

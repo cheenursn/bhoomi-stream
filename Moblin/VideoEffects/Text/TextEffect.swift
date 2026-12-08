@@ -389,6 +389,10 @@ final class TextEffect: VideoEffect, @unchecked Sendable {
 
     @MainActor
     private func updateOverlayInternal(size: CGSize, now: ContinuousClock.Instant) {
+        let font = uiFont(size: size)
+        formatter.slokaLineFits = { line in
+            (line as NSString).size(withAttributes: [.font: font]).width < 0.85 * size.width
+        }
         let lines = formatted(now: now)
         guard lines != previousLines || size != state.size else {
             return
@@ -396,6 +400,12 @@ final class TextEffect: VideoEffect, @unchecked Sendable {
         previousLines = lines
         state.size = size
         state.lines = lines
+    }
+
+    @MainActor
+    private func uiFont(size: CGSize) -> UIFont {
+        let fontSize = state.fontSize * (size.maximum() / 1920)
+        return state.font.name().flatMap { UIFont(name: $0, size: fontSize) } ?? .systemFont(ofSize: fontSize)
     }
 
     private func setOverlay(image: CGImage?) {

@@ -54,7 +54,8 @@ extension Model {
             latestSubscriber: latestSubscriber,
             latestFollower: latestFollower,
             systemMonitor: getSystemMonitor(),
-            panchangam: panchangamManager.latest(now: now, location: location)
+            panchangam: panchangamManager.latest(now: now, location: location),
+            sloka: shownSlokaVerse()
         )
     }
 

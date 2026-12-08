@@ -321,6 +321,21 @@ struct TextEffectSuite {
         #expect(lines.toPlainText() == "Speed 5 m/s 🌧️ today")
     }
 
+    @Test
+    func sloka() {
+        var variables = createVariables()
+        variables.sloka = "one two\nthree"
+        #expect(format(format: "{sloka}", variables: variables) == [
+            TextEffectLine(id: 0, parts: [.init(id: 0, data: .text("one two"))]),
+            TextEffectLine(id: 1, parts: [.init(id: 1, data: .text("three"))]),
+        ])
+    }
+
+    @Test
+    func hiddenSlokaIsEmpty() {
+        #expect(format(format: "{sloka}", variables: createVariables()).allSatisfy(isEmptyTextLine))
+    }
+
     private func format(format: String, variables: Variables) -> [TextEffectLine] {
         let formatter = TextEffectFormatter(formatParts: loadTextFormat(format: format),
                                             timersEndTime: [],

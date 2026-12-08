@@ -284,6 +284,7 @@ enum TextFormatPart: Equatable {
     case latestFollower
     case systemMonitor
     case panchangam(PanchangamItem, PanchangamLanguage)
+    case sloka
 }
 
 @MainActor
@@ -356,6 +357,8 @@ class TextFormatLoader {
                 } else if formatFromIndex.hasPrefix("{neighborhood}") {
                     loadItem(part: .neighborhood, offsetBy: 14)
                 } else if appendPanchangamIfPresent(formatFromIndex: formatFromIndex) {
+                } else if formatFromIndex.hasPrefix("{sloka}") {
+                    loadItem(part: .sloka, offsetBy: 7)
                 } else if formatFromIndex.hasPrefix("{checkbox}") {
                     loadItem(part: .checkbox, offsetBy: 10)
                 } else if formatFromIndex.hasPrefix("{rating}") {

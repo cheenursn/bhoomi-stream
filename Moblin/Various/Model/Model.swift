@@ -561,6 +561,7 @@ final class Model: NSObject, ObservableObject {
     let quickButtonChatState = QuickButtonChat()
     let externalDisplay = ExternalDisplay()
     let outerScreen = OuterScreen()
+    let sloka = SlokaProvider()
     let tesla = Tesla()
     let debugOverlay = DebugOverlayProvider()
     let stealthMode = StealthMode()
