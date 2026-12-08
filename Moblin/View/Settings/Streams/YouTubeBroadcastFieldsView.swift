@@ -63,10 +63,22 @@ struct YouTubeBroadcastFieldsView: View {
                         selectedImage = nil
                     }
                 }
+                Picker("Add the day's details", selection: $details.thumbnailDetails) {
+                    ForEach(YouTubeThumbnailDetails.allCases, id: \.self) {
+                        Text($0.toString())
+                    }
+                }
+                if details.thumbnailDetails != .off {
+                    YouTubeThumbnailPreviewView(details: details)
+                }
             } header: {
                 Text("Thumbnail")
             } footer: {
-                Text("Cropped to 1280×720. Custom thumbnails need a verified YouTube account.")
+                if details.thumbnailDetails == .off {
+                    Text("Cropped to 1280×720. Custom thumbnails need a verified YouTube account.")
+                } else {
+                    Text("The observance, Tamil date and Bhoomi logo are drawn on your image for each broadcast. Without an image, a plain background is used. Custom thumbnails need a verified YouTube account.")
+                }
             }
             .onChange(of: selectedImage) { item in
                 item?.loadTransferable(type: Data.self) { result in

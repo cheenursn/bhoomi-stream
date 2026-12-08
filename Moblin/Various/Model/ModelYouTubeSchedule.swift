@@ -126,7 +126,8 @@ extension Model {
                     self.finishYouTubeBroadcast(youTubeApi: youTubeApi,
                                                 videoId: broadcast.id,
                                                 details: details,
-                                                text: text)
+                                                text: text,
+                                                startTime: startTime)
                     {
                         onCompleted(true, $0)
                     }

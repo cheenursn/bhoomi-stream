@@ -48,7 +48,7 @@ func hasYouTubePlaceholders(_ template: String) -> Bool {
     }
 }
 
-private func formatYouTubeDate(_ date: Date, _ timeZone: TimeZone) -> String {
+func formatYouTubeDate(_ date: Date, _ timeZone: TimeZone) -> String {
     let formatter = DateFormatter()
     formatter.locale = Locale(identifier: "en_US_POSIX")
     formatter.timeZone = timeZone

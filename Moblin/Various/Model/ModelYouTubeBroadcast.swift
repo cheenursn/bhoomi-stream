@@ -81,6 +81,7 @@ final class YouTubeBroadcastDetails: Codable, ObservableObject {
     @Published var latency: YouTubeBroadcastLatency = .normal
     @Published var thumbnail: UIImage?
     var thumbnailFile = ""
+    @Published var thumbnailDetails: YouTubeThumbnailDetails = .off
 
     init() {}
 
@@ -98,6 +99,7 @@ final class YouTubeBroadcastDetails: Codable, ObservableObject {
         case dvr
         case latency
         case thumbnailFile
+        case thumbnailDetails
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -115,6 +117,7 @@ final class YouTubeBroadcastDetails: Codable, ObservableObject {
         try container.encode(.dvr, dvr)
         try container.encode(.latency, latency)
         try container.encode(.thumbnailFile, thumbnailFile)
+        try container.encode(.thumbnailDetails, thumbnailDetails)
     }
 
     init(from decoder: any Decoder) throws {
@@ -132,6 +135,7 @@ final class YouTubeBroadcastDetails: Codable, ObservableObject {
         dvr = container.decode(.dvr, Bool.self, true)
         latency = container.decode(.latency, YouTubeBroadcastLatency.self, .normal)
         thumbnailFile = container.decode(.thumbnailFile, String.self, "")
+        thumbnailDetails = container.decode(.thumbnailDetails, YouTubeThumbnailDetails.self, .off)
         if !thumbnailFile.isEmpty {
             thumbnail = UIImage(contentsOfFile: youTubeThumbnailsDirectory().appending(path: thumbnailFile).path)
         }
@@ -151,6 +155,7 @@ final class YouTubeBroadcastDetails: Codable, ObservableObject {
         new.autoStop = autoStop
         new.dvr = dvr
         new.latency = latency
+        new.thumbnailDetails = thumbnailDetails
         new.setThumbnail(thumbnail)
         return new
     }
@@ -223,6 +228,7 @@ extension Model {
                                                     videoId: broadcast.id,
                                                     details: details,
                                                     text: text,
+                                                    startTime: startTime,
                                                     onCompleted: onCompleted)
                     }
                 }
@@ -262,6 +268,7 @@ extension Model {
                                 videoId: String,
                                 details: YouTubeBroadcastDetails,
                                 text: YouTubeBroadcastText,
+                                startTime: Date,
                                 onCompleted: @escaping (String?) -> Void)
     {
         youTubeApi.updateVideoCategoryAndTags(videoId: videoId,
@@ -270,44 +277,25 @@ extension Model {
                                               categoryId: details.category.rawValue,
                                               tags: details.tagList())
         { categoryOk in
-            guard let jpeg = details.thumbnail.flatMap(youTubeThumbnailJpeg) else {
-                onCompleted(categoryOk ? nil : String(localized: "Broadcast created, but category and tags failed."))
-                return
-            }
-            youTubeApi.setThumbnail(videoId: videoId, jpeg: jpeg) { thumbnailOk in
-                if !thumbnailOk {
-                    onCompleted(String(localized: """
-                    Broadcast created, but the thumbnail was refused. Custom thumbnails need a verified \
-                    YouTube account.
-                    """))
-                } else if !categoryOk {
-                    onCompleted(String(localized: "Broadcast created, but category and tags failed."))
-                } else {
-                    onCompleted(nil)
+            self.makeYouTubeThumbnail(details: details, date: startTime) { thumbnail in
+                guard let jpeg = thumbnail.flatMap(youTubeThumbnailJpeg) else {
+                    onCompleted(categoryOk ? nil :
+                        String(localized: "Broadcast created, but category and tags failed."))
+                    return
+                }
+                youTubeApi.setThumbnail(videoId: videoId, jpeg: jpeg) { thumbnailOk in
+                    if !thumbnailOk {
+                        onCompleted(String(localized: """
+                        Broadcast created, but the thumbnail was refused. Custom thumbnails need a verified \
+                        YouTube account.
+                        """))
+                    } else if !categoryOk {
+                        onCompleted(String(localized: "Broadcast created, but category and tags failed."))
+                    } else {
+                        onCompleted(nil)
+                    }
                 }
             }
         }
     }
-}
-
-private func youTubeThumbnailJpeg(_ image: UIImage) -> Data? {
-    let target = CGSize(width: 1280, height: 720)
-    let scale = max(target.width / image.size.width, target.height / image.size.height)
-    let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 1
-    let resized = UIGraphicsImageRenderer(size: target, format: format).image { _ in
-        image.draw(in: CGRect(x: (target.width - size.width) / 2,
-                              y: (target.height - size.height) / 2,
-                              width: size.width,
-                              height: size.height))
-    }
-    var quality = 0.9
-    while quality > 0.3 {
-        if let data = resized.jpegData(compressionQuality: quality), data.count < 2_000_000 {
-            return data
-        }
-        quality -= 0.1
-    }
-    return resized.jpegData(compressionQuality: 0.3)
 }
