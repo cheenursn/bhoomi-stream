@@ -102,6 +102,33 @@ private struct GoLiveButtonView: View {
     }
 }
 
+private struct StopRecordingButtonView: View {
+    @EnvironmentObject var model: Model
+    @State private var presentingConfirm = false
+
+    var body: some View {
+        Button {
+            presentingConfirm = true
+        } label: {
+            Label("Stop recording", systemImage: "stop.circle")
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .foregroundStyle(.white)
+                .frame(minWidth: 60)
+                .padding(5)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.3)))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(.red))
+        }
+        .buttonStyle(.plain)
+        .confirmationDialog("", isPresented: $presentingConfirm, titleVisibility: .hidden) {
+            Button("Stop recording", role: .destructive) {
+                model.stopRecording(toastTitle: String(localized: "Recording saved"),
+                                    toastSubTitle: String(localized: "Upload it from Settings → Recordings."))
+            }
+        }
+    }
+}
+
 private struct PauseButtonView: View {
     @EnvironmentObject var model: Model
 
@@ -207,9 +234,14 @@ struct StreamButton: View {
             .disabled(show.chatPhone)
             .opacity(show.chatPhone ? 0.5 : 1)
         } else {
-            GoLiveButtonView(database: model.database, createStreamWizard: model.createStreamWizard)
-                .disabled(show.chatPhone)
-                .opacity(show.chatPhone ? 0.5 : 1)
+            HStack(spacing: 6) {
+                if model.isRecording {
+                    StopRecordingButtonView()
+                }
+                GoLiveButtonView(database: model.database, createStreamWizard: model.createStreamWizard)
+            }
+            .disabled(show.chatPhone)
+            .opacity(show.chatPhone ? 0.5 : 1)
         }
     }
 }
