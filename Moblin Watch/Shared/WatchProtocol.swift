@@ -277,6 +277,11 @@ struct WatchProtocolSlokaName: Codable, Equatable, Identifiable {
     var name: String
 }
 
+enum WatchProtocolNetwork: String, Codable {
+    case weak
+    case reconnecting
+}
+
 struct WatchProtocolState: Codable, Equatable {
     var streamName = ""
     var phoneAppOpen = false
@@ -292,6 +297,7 @@ struct WatchProtocolState: Codable, Equatable {
     var imageStepCount = 0
     var slokas: [WatchProtocolSlokaName] = []
     var sloka: WatchProtocolSloka?
+    var network: WatchProtocolNetwork?
 
     func nextImageStepAction() -> WatchProtocolAction {
         guard let imageStep else {

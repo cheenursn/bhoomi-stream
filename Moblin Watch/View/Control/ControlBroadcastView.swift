@@ -1,5 +1,30 @@
 import SwiftUI
 
+struct NetworkWarningView: View {
+    @ObservedObject var control: Control
+
+    var body: some View {
+        switch control.state.network {
+        case .weak:
+            Label("Weak network", systemImage: "wifi.exclamationmark")
+                .font(.caption.bold())
+                .foregroundStyle(.black)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(.yellow))
+        case .reconnecting:
+            Label("Reconnecting", systemImage: "arrow.triangle.2.circlepath")
+                .font(.caption.bold())
+                .foregroundStyle(.white)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(.red))
+        case nil:
+            EmptyView()
+        }
+    }
+}
+
 struct PhoneUnreachableView: View {
     @ObservedObject var control: Control
 
@@ -8,6 +33,8 @@ struct PhoneUnreachableView: View {
             Label("Phone not connected", systemImage: "iphone.slash")
                 .font(.caption)
                 .foregroundStyle(.orange)
+        } else {
+            NetworkWarningView(control: control)
         }
     }
 }

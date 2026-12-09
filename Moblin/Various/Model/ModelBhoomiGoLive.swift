@@ -1,9 +1,15 @@
 import Foundation
 
 extension Model {
-    func goLive(stream: SettingsStream, scheduled: SettingsYouTubeScheduledBroadcast? = nil) {
+    func goLive(stream: SettingsStream,
+                scheduled: SettingsYouTubeScheduledBroadcast? = nil,
+                occasion: SettingsOccasion? = nil)
+    {
         goLiveStartTime = .now
-        let broadcast = stream.youTubeBroadcast
+        if let occasion {
+            applyOccasion(occasion)
+        }
+        let broadcast = stream.youTubeBroadcast.forOccasion(occasion)
         logger.info("youtube-broadcast: Go live \(stream.name), options \(broadcast.enabled), scheduled \(scheduled?.id ?? "-")")
         guard broadcast.enabled else {
             clearLocalMoments(stream: stream)
@@ -62,18 +68,28 @@ extension Model {
         }
     }
 
+    func switchToStream(_ stream: SettingsStream) -> Bool {
+        guard stream.id != self.stream.id else {
+            return true
+        }
+        guard setCurrentStream(streamId: stream.id) else {
+            makeErrorToast(title: String(localized: "Failed to switch stream"))
+            return false
+        }
+        reloadStream()
+        sceneUpdated(attachCamera: true, updateRemoteScene: false)
+        return true
+    }
+
     private func goLiveNow(stream: SettingsStream) {
         goLiveStartTime = nil
         guard stream.id != self.stream.id else {
             startStream()
             return
         }
-        guard setCurrentStream(streamId: stream.id) else {
-            makeErrorToast(title: String(localized: "Failed to switch stream"))
+        guard switchToStream(stream) else {
             return
         }
-        reloadStream()
-        sceneUpdated(attachCamera: true, updateRemoteScene: false)
         setIsLive(value: true)
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             self.startStream(delayed: true)

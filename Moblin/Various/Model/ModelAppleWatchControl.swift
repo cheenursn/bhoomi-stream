@@ -59,7 +59,8 @@ extension Model {
             imageStep: steps.firstIndex { $0 === shownStep },
             imageStepCount: steps.count,
             slokas: database.slokas.map { WatchProtocolSlokaName(id: $0.id, name: $0.name) },
-            sloka: selectedSloka().flatMap { makeWatchSloka(sloka: $0, position: sloka.position) }
+            sloka: selectedSloka().flatMap { makeWatchSloka(sloka: $0, position: sloka.position) },
+            network: networkWarning
         )
     }
 

@@ -563,6 +563,7 @@ final class Model: NSObject, ObservableObject {
     let outerScreen = OuterScreen()
     let sloka = SlokaProvider()
     let watchState = WatchStateProvider()
+    let youTubeUploads = YouTubeUploads()
     var goLiveStartTime: ContinuousClock.Instant?
     let tesla = Tesla()
     let debugOverlay = DebugOverlayProvider()
@@ -620,6 +621,8 @@ final class Model: NSObject, ObservableObject {
     var isRecorderRecording = false
     var currentRecording: Recording?
     var recordingHealth = RecordingHealth()
+    var networkWarningTracker = NetworkWarningTracker()
+    var networkWarning: WatchProtocolNetwork?
     var streamSession: StreamSession?
     let streamSummary = StreamSummaryProvider()
     let recording = RecordingProvider()

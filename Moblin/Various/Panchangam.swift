@@ -317,6 +317,30 @@ final class PanchangamManager {
         }
     }
 
+    func days(from date: Date,
+              count: Int,
+              location: CLLocation?,
+              onCompleted: @escaping @MainActor ([PanchangamDay]) -> Void)
+    {
+        let location = location ?? srirangam
+        let timeZone = TimeZone.current
+        queue.async {
+            if self.engine == nil {
+                self.engine = PanchangamEngine()
+            }
+            var days: [PanchangamDay] = []
+            for index in 0 ..< count {
+                let date = date.addingTimeInterval(Double(index) * 86400)
+                if let day = self.engine?.compute(location: location, timeZone: timeZone, now: date) {
+                    days.append(day)
+                }
+            }
+            DispatchQueue.main.async {
+                onCompleted(days)
+            }
+        }
+    }
+
     private func needsCompute(now: Date, location: CLLocation) -> Bool {
         guard !computing else {
             return false

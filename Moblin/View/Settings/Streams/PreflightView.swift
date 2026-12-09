@@ -98,12 +98,61 @@ private struct PreflightScheduledView: View {
     }
 }
 
+private struct PreflightOccasionView: View {
+    @ObservedObject var database: Database
+    @Binding var occasionId: UUID?
+    let suggestedId: UUID?
+
+    var body: some View {
+        Section {
+            Picker("Occasion", selection: $occasionId) {
+                Text("None").tag(UUID?.none)
+                ForEach(database.occasions) { occasion in
+                    Text(occasion.name).tag(UUID?.some(occasion.id))
+                }
+            }
+        } footer: {
+            if let occasionId, occasionId == suggestedId {
+                Text("Picked for today. Sets its scene, sloka, and YouTube title.")
+            } else if occasionId != nil {
+                Text("Sets its scene, sloka, and YouTube title.")
+            }
+        }
+    }
+}
+
+private struct PreflightUploadWarningView: View {
+    @ObservedObject var uploads: YouTubeUploads
+
+    var body: some View {
+        if uploads.isActive() {
+            Section {
+                Label("A recording is uploading to YouTube", systemImage: "icloud.and.arrow.up")
+                    .foregroundStyle(.yellow)
+                Button("Stop the upload", role: .destructive) {
+                    for upload in uploads.uploads where upload.state.isActive() {
+                        uploads.cancel(upload)
+                    }
+                }
+            } footer: {
+                Text("It shares your network with the stream. Upload it again afterwards from Settings → Recordings.")
+            }
+        }
+    }
+}
+
 struct PreflightView: View {
     @EnvironmentObject var model: Model
     @ObservedObject var stream: SettingsStream
     @StateObject private var preflight = Preflight()
     @State private var scheduledId: String?
+    @State private var occasionId: UUID?
+    @State private var suggestedOccasionId: UUID?
     let onGoLive: () -> Void
+
+    private func occasion() -> SettingsOccasion? {
+        model.database.occasions.first { $0.id == occasionId }
+    }
 
     private func scheduled() -> SettingsYouTubeScheduledBroadcast? {
         stream.youTubeScheduledBroadcasts.first { $0.id == scheduledId }
@@ -137,14 +186,21 @@ struct PreflightView: View {
                     Text("All set.")
                 }
             }
+            PreflightUploadWarningView(uploads: model.youTubeUploads)
+            if !model.database.occasions.isEmpty {
+                PreflightOccasionView(database: model.database,
+                                      occasionId: $occasionId,
+                                      suggestedId: suggestedOccasionId)
+            }
             if stream.youTubeBroadcast.enabled, !stream.youTubeScheduledBroadcasts.isEmpty {
                 PreflightScheduledView(stream: stream, scheduledId: $scheduledId)
             }
             if stream.youTubeBroadcast.enabled, scheduled() == nil {
                 Section {
-                    YouTubeTitlePreviewView(details: stream.youTubeBroadcast) {
+                    YouTubeTitlePreviewView(details: stream.youTubeBroadcast.forOccasion(occasion())) {
                         Date()
                     }
+                    .id(occasionId)
                 } header: {
                     Text("YouTube title")
                 } footer: {
@@ -165,7 +221,7 @@ struct PreflightView: View {
             Section {
                 Button {
                     preflight.cancel()
-                    model.goLive(stream: stream, scheduled: scheduled())
+                    model.goLive(stream: stream, scheduled: scheduled(), occasion: occasion())
                     onGoLive()
                 } label: {
                     Text(goLiveText(overall))
@@ -179,6 +235,16 @@ struct PreflightView: View {
                 .listRowBackground(Color.clear)
                 .disabled(model.isLive)
                 Button {
+                    preflight.cancel()
+                    model.recordOnly(stream: stream, occasion: occasion())
+                    onGoLive()
+                } label: {
+                    HCenter {
+                        Label("Record without going live", systemImage: "record.circle")
+                    }
+                }
+                .disabled(model.isLive || model.isRecording)
+                Button {
                     model.runPreflight(preflight, stream: stream)
                 } label: {
                     HCenter {
@@ -191,6 +257,12 @@ struct PreflightView: View {
         .navigationTitle(stream.name)
         .onAppear {
             scheduledId = dueScheduledBroadcast(stream.youTubeScheduledBroadcasts, now: Date())?.id
+            model.todaysOccasion { occasion in
+                suggestedOccasionId = occasion?.id
+                if occasionId == nil {
+                    occasionId = occasion?.id
+                }
+            }
             model.refreshScheduledYouTubeBroadcasts(stream: stream)
             model.runPreflight(preflight, stream: stream)
         }

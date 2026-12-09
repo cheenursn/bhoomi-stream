@@ -164,6 +164,11 @@ struct PreviewView: View {
                 }
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .frame(maxWidth: .infinity)
+                VStack {
+                    NetworkWarningView(control: model.control)
+                    Spacer()
+                }
+                .allowsHitTesting(false)
             }
             .padding(.bottom, 3)
             List {

@@ -359,6 +359,14 @@ struct YouTubeStreamsView: View {
                     }
                     .disabled(model.isLive || model.isRecording)
                     NavigationLink {
+                        OccasionsView(database: database)
+                            .workspaceBack(parent: String(localized: "Streams"), title: String(localized: "Occasions"))
+                    } label: {
+                        WorkspacePillLabelView(title: String(localized: "Occasions"),
+                                               image: "sparkles",
+                                               fullWidth: false)
+                    }
+                    NavigationLink {
                         Form {
                             YouTubeAccountView(database: database, account: model.youTubeAccount)
                         }

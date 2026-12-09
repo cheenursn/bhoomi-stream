@@ -365,6 +365,62 @@ class YouTubeApi {
         }
     }
 
+    func startVideoUpload(title: String,
+                          description: String,
+                          categoryId: String,
+                          tags: [String],
+                          visibility: YouTubeApiLiveBroadcaseVisibility,
+                          madeForKids: Bool,
+                          size: UInt64,
+                          onCompleted: @escaping (NetworkResponse<URL>) -> Void)
+    {
+        guard let url = URL(string: "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status")
+        else {
+            onCompleted(.error)
+            return
+        }
+        let body: [String: Any] = [
+            "snippet": [
+                "title": title,
+                "description": description,
+                "categoryId": categoryId,
+                "tags": tags,
+            ],
+            "status": [
+                "privacyStatus": visibility.rawValue,
+                "selfDeclaredMadeForKids": madeForKids,
+            ],
+        ]
+        var request = createRequest(url: url, method: "POST", json: true)
+        request.setValue("video/mp4", forHTTPHeaderField: "X-Upload-Content-Type")
+        request.setValue(String(size), forHTTPHeaderField: "X-Upload-Content-Length")
+        request.httpBody = serialize(body)
+        httpRequest(request: request) { data, response, error in
+            guard error == nil, let http = response?.http, http.isSuccessful,
+                  let location = http.value(forHTTPHeaderField: "Location"),
+                  let uploadUrl = URL(string: location)
+            else {
+                if let data, let text = String(bytes: data, encoding: .utf8) {
+                    logger.info("youtube-api: Upload start failed: \(text)")
+                }
+                if response?.http?.isUnauthorized == true {
+                    self.onUnauthorized?()
+                    onCompleted(.authError)
+                } else {
+                    onCompleted(.error)
+                }
+                return
+            }
+            onCompleted(.success(uploadUrl))
+        }
+    }
+
+    func makeVideoUploadRequest(url: URL) -> URLRequest {
+        var request = createRequest(url: url, method: "PUT")
+        request.setContentType("video/mp4")
+        return request
+    }
+
     func updateVideoCategoryAndTags(videoId: String,
                                     title: String,
                                     description: String,

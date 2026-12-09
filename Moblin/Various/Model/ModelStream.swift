@@ -672,7 +672,9 @@ extension Model {
             if isWatchLocal() {
                 sendSpeedAndTotalToWatch(speedAndTotal: bitrate.speedAndTotal)
             }
+            updateNetworkWarning(speed: speed)
         } else if bitrate.speedAndTotal != noValue {
+            clearNetworkWarning()
             bitrate.bitsPerSecond = nil
             bitrate.speedMbpsOneDecimal = noValue
             bitrate.speedAndTotal = noValue

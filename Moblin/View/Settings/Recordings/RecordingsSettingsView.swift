@@ -118,6 +118,13 @@ struct RecordingsSettingsView: View {
 
     var body: some View {
         Form {
+            Section {
+                NavigationLink {
+                    RecordingsUploadListView()
+                } label: {
+                    Label("Upload a recording to YouTube", systemImage: "icloud.and.arrow.up")
+                }
+            }
             FilesLocationView(model: model,
                               text: Text("Default recordings directory"),
                               path: model.recordingsStorage.defaultStorageDirectory())

@@ -85,6 +85,11 @@ private struct SummaryRecordingView: View {
                            color: .green,
                            title: String(localized: "Saved: \(formatSeconds(seconds)), \(recording.size.formatBytes())"),
                            detail: name)
+            NavigationLink {
+                RecordingUploadView(file: recording.url)
+            } label: {
+                Label("Upload to YouTube", systemImage: "icloud.and.arrow.up")
+            }
         case .damaged:
             SummaryRowView(image: "exclamationmark.triangle.fill",
                            color: .yellow,

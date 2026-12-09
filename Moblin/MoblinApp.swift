@@ -129,6 +129,13 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         return sceneConfig
     }
 
+    func application(_: UIApplication,
+                     handleEventsForBackgroundURLSession _: String,
+                     completionHandler: @escaping () -> Void)
+    {
+        MoblinApp.globalModel?.youTubeUploads.handleBackgroundEvents(completion: completionHandler)
+    }
+
     func application(
         _: UIApplication,
         willFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil

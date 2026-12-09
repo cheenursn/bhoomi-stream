@@ -1,6 +1,7 @@
 import Foundation
 
 let youTubeChaptersHeading = "Chapters"
+let recordingMomentsVideoId = "recording"
 private let maximumMoments = 300
 
 struct YouTubeChapter: Equatable {
@@ -91,13 +92,24 @@ extension Model {
     }
 
     func markMoment() {
-        guard isLive else {
-            makeErrorToast(title: String(localized: "Go live to mark moments"))
+        guard isLive || isRecording else {
+            makeErrorToast(title: String(localized: "Go live or record to mark moments"))
             return
         }
-        let elapsed = streamStartTime.map { Double($0.duration(to: .now).microseconds) / 1_000_000 } ?? 0
-        let number = currentMoments(stream: stream).count + 1
-        let moment = SettingsStreamMoment(videoId: currentMomentsVideoId(stream: stream),
+        let videoId: String
+        let elapsed: Double
+        let number: Int
+        if isLive {
+            videoId = currentMomentsVideoId(stream: stream)
+            elapsed = streamStartTime.map { Double($0.duration(to: .now).microseconds) / 1_000_000 } ?? 0
+            number = currentMoments(stream: stream).count + 1
+        } else {
+            videoId = recordingMomentsVideoId
+            let start = currentRecording?.startTime ?? Date()
+            elapsed = Date().timeIntervalSince(start)
+            number = stream.moments.filter { $0.videoId == videoId && $0.time >= start }.count + 1
+        }
+        let moment = SettingsStreamMoment(videoId: videoId,
                                           time: Date(),
                                           offset: elapsed,
                                           title: String(localized: "Moment \(number)"))
