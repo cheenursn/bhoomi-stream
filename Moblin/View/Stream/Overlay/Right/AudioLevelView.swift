@@ -4,78 +4,94 @@ private let barWidthPerDb: Float = 1.0
 private let barHeight: CGFloat = 5
 private let bigBarScale: CGFloat = 2.5
 
-private struct AudioBarView: View {
-    @ObservedObject var audio: AudioProvider
-    @ObservedObject var level: AudioLevel
-    var big: Bool = false
+private struct AudioLevelBarView: View {
+    let level: Float
+    let scale: CGFloat
+    let height: CGFloat
 
-    private func clippingBar(scale: CGFloat) -> CGFloat? {
-        guard level.level > clippingThresholdDb else {
+    private func clippingBar() -> CGFloat? {
+        guard level > clippingThresholdDb else {
             return nil
         }
         let db = -zeroThresholdDb
         return CGFloat(db * barWidthPerDb) * scale
     }
 
-    private func redBar(scale: CGFloat) -> CGFloat? {
-        guard level.level > redThresholdDb else {
+    private func redBar() -> CGFloat? {
+        guard level > redThresholdDb else {
             return nil
         }
-        let db = level.level - redThresholdDb
+        let db = level - redThresholdDb
         return CGFloat(db * barWidthPerDb) * scale
     }
 
-    private func yellowBar(scale: CGFloat) -> CGFloat? {
-        guard level.level > yellowThresholdDb else {
+    private func yellowBar() -> CGFloat? {
+        guard level > yellowThresholdDb else {
             return nil
         }
-        let db = min(level.level - yellowThresholdDb, redThresholdDb - yellowThresholdDb)
+        let db = min(level - yellowThresholdDb, redThresholdDb - yellowThresholdDb)
         return CGFloat(db * barWidthPerDb) * scale
     }
 
-    private func greenBar(scale: CGFloat) -> CGFloat? {
-        guard level.level > zeroThresholdDb else {
+    private func greenBar() -> CGFloat? {
+        guard level > zeroThresholdDb else {
             return nil
         }
-        let db = min(level.level - zeroThresholdDb, yellowThresholdDb - zeroThresholdDb)
+        let db = min(level - zeroThresholdDb, yellowThresholdDb - zeroThresholdDb)
         return CGFloat(db * barWidthPerDb) * scale
     }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            if let width = clippingBar() {
+                Rectangle()
+                    .frame(width: width, height: height)
+                    .foregroundStyle(.red)
+            } else {
+                if let width = redBar() {
+                    Rectangle()
+                        .frame(width: width, height: height)
+                        .foregroundStyle(.red)
+                }
+                if let width = yellowBar() {
+                    Rectangle()
+                        .frame(width: width, height: height)
+                        .foregroundStyle(.yellow)
+                }
+                if let width = greenBar() {
+                    Rectangle()
+                        .frame(width: width, height: height)
+                        .foregroundStyle(.green)
+                }
+            }
+        }
+        .frame(width: CGFloat(-zeroThresholdDb * barWidthPerDb) * scale,
+               height: height,
+               alignment: .trailing)
+        .overlay(Rectangle().stroke(Color.white.opacity(0.8), lineWidth: 1))
+    }
+}
+
+private struct AudioBarView: View {
+    @ObservedObject var audio: AudioProvider
+    @ObservedObject var level: AudioLevel
+    var big: Bool = false
 
     var body: some View {
         let scale = big ? bigBarScale : 1.0
         if audio.muted {
             Text("Muted")
                 .foregroundStyle(.white)
-        } else {
-            HStack(spacing: 0) {
-                if let width = clippingBar(scale: scale) {
-                    Rectangle()
-                        .frame(width: width, height: barHeight * scale)
-                        .foregroundStyle(.red)
-                } else {
-                    if let width = redBar(scale: scale) {
-                        Rectangle()
-                            .frame(width: width, height: barHeight * scale)
-                            .foregroundStyle(.red)
-                    }
-                    if let width = yellowBar(scale: scale) {
-                        Rectangle()
-                            .frame(width: width, height: barHeight * scale)
-                            .foregroundStyle(.yellow)
-                    }
-                    if let width = greenBar(scale: scale) {
-                        Rectangle()
-                            .frame(width: width, height: barHeight * scale)
-                            .foregroundStyle(.green)
-                    }
-                }
+        } else if level.channelLevels.count == 2 {
+            VStack(spacing: 1) {
+                AudioLevelBarView(level: level.channelLevels[0], scale: scale, height: 4 * scale)
+                AudioLevelBarView(level: level.channelLevels[1], scale: scale, height: 4 * scale)
             }
-            .frame(width: CGFloat(-zeroThresholdDb * barWidthPerDb) * scale,
-                   height: barHeight * scale,
-                   alignment: .trailing)
-            .overlay(Rectangle().stroke(Color.white.opacity(0.8), lineWidth: 1))
-            .padding(.vertical, 3)
-            .padding(.horizontal, 1)
+            .padding(1)
+        } else {
+            AudioLevelBarView(level: level.level, scale: scale, height: barHeight * scale)
+                .padding(.vertical, 3)
+                .padding(.horizontal, 1)
         }
     }
 }

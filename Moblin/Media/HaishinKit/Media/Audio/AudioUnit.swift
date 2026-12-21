@@ -107,13 +107,60 @@ func calcAudioLevelPeakInt16(samples: UnsafeMutablePointer<Int16>, count: Int) -
     return Float(peak) / (Float(Int16.max) + 1)
 }
 
+func calcAudioLevelStereoPeaksFloat32(samples: UnsafeMutablePointer<Float32>,
+                                      count: Int,
+                                      interleaved: Bool) -> (Float, Float)
+{
+    guard interleaved else {
+        return (
+            calcAudioLevelPeakFloat32(samples: samples, count: count / 2),
+            calcAudioLevelPeakFloat32(samples: samples + count / 2, count: count / 2)
+        )
+    }
+    var left: Float32 = 0.0
+    var right: Float32 = 0.0
+    for index in stride(from: 0, to: count - 1, by: 2) {
+        left = max(left, abs(samples[index]))
+        right = max(right, abs(samples[index + 1]))
+    }
+    return (left, right)
+}
+
+func calcAudioLevelStereoPeaksInt16(samples: UnsafeMutablePointer<Int16>,
+                                    count: Int,
+                                    interleaved: Bool) -> (Float, Float)
+{
+    guard interleaved else {
+        return (
+            calcAudioLevelPeakInt16(samples: samples, count: count / 2),
+            calcAudioLevelPeakInt16(samples: samples + count / 2, count: count / 2)
+        )
+    }
+    var left: UInt16 = 0
+    var right: UInt16 = 0
+    for index in stride(from: 0, to: count - 1, by: 2) {
+        left = max(left, samples[index].magnitude)
+        right = max(right, samples[index + 1].magnitude)
+    }
+    return (Float(left) / (Float(Int16.max) + 1), Float(right) / (Float(Int16.max) + 1))
+}
+
+private func audioLevelDb(peak: Float) -> Float {
+    guard peak > 0 else {
+        return defaultAudioLevel
+    }
+    return 20 * log10(peak)
+}
+
 private class AudioMeasurement {
     private var currentPeak: Float = 0.0
+    private var currentLeftPeak: Float = 0.0
+    private var currentRightPeak: Float = 0.0
     private var windowStart: Double = .nan
     private let windowDuration = 0.05
     private let windowInterval = 0.2
 
-    func input(sampleBuffer: CMSampleBuffer) -> Float? {
+    func input(sampleBuffer: CMSampleBuffer) -> (Float, [Float])? {
         let now = sampleBuffer.presentationTimeStamp.seconds
         if windowStart.isNaN {
             windowStart = now
@@ -121,10 +168,25 @@ private class AudioMeasurement {
         guard now >= windowStart else {
             return nil
         }
+        let format = sampleBuffer.formatDescription?.audioStreamBasicDescription
+        let stereo = format?.mChannelsPerFrame == 2
+        let interleaved = (format?.mFormatFlags ?? 0) & kAudioFormatFlagIsNonInterleaved == 0
         _ = sampleBuffer.foreachAudioSample(float32: {
-            currentPeak = max(currentPeak, calcAudioLevelPeakFloat32(samples: $0, count: $1))
+            if stereo {
+                updateStereoPeaks(calcAudioLevelStereoPeaksFloat32(samples: $0,
+                                                                   count: $1,
+                                                                   interleaved: interleaved))
+            } else {
+                currentPeak = max(currentPeak, calcAudioLevelPeakFloat32(samples: $0, count: $1))
+            }
         }, int16: {
-            currentPeak = max(currentPeak, calcAudioLevelPeakInt16(samples: $0, count: $1))
+            if stereo {
+                updateStereoPeaks(calcAudioLevelStereoPeaksInt16(samples: $0,
+                                                                 count: $1,
+                                                                 interleaved: interleaved))
+            } else {
+                currentPeak = max(currentPeak, calcAudioLevelPeakInt16(samples: $0, count: $1))
+            }
         })
         guard now >= windowStart + windowDuration else {
             return nil
@@ -132,20 +194,25 @@ private class AudioMeasurement {
         windowStart = windowStart + windowInterval
         defer {
             currentPeak = 0
+            currentLeftPeak = 0
+            currentRightPeak = 0
         }
-        return peak()
+        let channelLevels = stereo ? [audioLevelDb(peak: currentLeftPeak), audioLevelDb(peak: currentRightPeak)] :
+            []
+        return (audioLevelDb(peak: currentPeak), channelLevels)
     }
 
     func reset() {
         currentPeak = 0.0
+        currentLeftPeak = 0.0
+        currentRightPeak = 0.0
         windowStart = .nan
     }
 
-    private func peak() -> Float {
-        guard currentPeak > 0 else {
-            return defaultAudioLevel
-        }
-        return 20 * log10(currentPeak)
+    private func updateStereoPeaks(_ peaks: (Float, Float)) {
+        currentLeftPeak = max(currentLeftPeak, peaks.0)
+        currentRightPeak = max(currentRightPeak, peaks.1)
+        currentPeak = max(currentPeak, peaks.0, peaks.1)
     }
 }
 
@@ -472,13 +539,14 @@ final class AudioUnit: NSObject, @unchecked Sendable {
             numberOfDiscardedSampleBuffers = 0
         }
         latestSampleBufferAppendTime = presentationTimeStamp
-        if let audioLevel = measurement.input(sampleBuffer: sampleBuffer) {
+        if let (audioLevel, audioChannelLevels) = measurement.input(sampleBuffer: sampleBuffer) {
             let numberOfAudioChannels = Int(
                 sampleBuffer.formatDescription?.numberOfAudioChannels() ?? 0
             )
             updateAudioLevel(
                 sampleBuffer: sampleBuffer,
                 audioLevel: audioLevel,
+                audioChannelLevels: audioChannelLevels,
                 numberOfAudioChannels: numberOfAudioChannels
             )
         }
@@ -513,10 +581,12 @@ final class AudioUnit: NSObject, @unchecked Sendable {
     private func updateAudioLevel(
         sampleBuffer: CMSampleBuffer,
         audioLevel: Float,
+        audioChannelLevels: [Float],
         numberOfAudioChannels: Int
     ) {
         let sampleRate = sampleBuffer.formatDescription?.audioStreamBasicDescription?.mSampleRate ?? 0
         processor?.delegate.streamAudioLevel(audioLevel: audioLevel,
+                                             audioChannelLevels: audioChannelLevels,
                                              numberOfAudioChannels: numberOfAudioChannels,
                                              sampleRate: sampleRate)
     }

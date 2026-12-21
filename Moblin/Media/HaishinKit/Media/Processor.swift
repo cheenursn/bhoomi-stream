@@ -2,7 +2,10 @@ import AVFoundation
 import SwiftUI
 
 protocol ProcessorDelegate: AnyObject {
-    func streamAudioLevel(audioLevel: Float, numberOfAudioChannels: Int, sampleRate: Double)
+    func streamAudioLevel(audioLevel: Float,
+                          audioChannelLevels: [Float],
+                          numberOfAudioChannels: Int,
+                          sampleRate: Double)
     func streamLowFpsImage(lowFpsImage: Data?, frameNumber: UInt64)
     func streamVideoAttachCameraError()
     func streamVideoCaptureSessionError(_ message: String)

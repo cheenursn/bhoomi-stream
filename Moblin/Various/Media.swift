@@ -58,6 +58,7 @@ final class Media: NSObject, @unchecked Sendable {
     private var srtPreviousTotalByteCount: Int64 = 0
     private var srtTransportBitrate: Int64 = 0
     private var currentAudioLevel: Float = defaultAudioLevel
+    private var currentAudioChannelLevels: [Float] = []
     private var numberOfAudioChannels: Int = 0
     private var audioSampleRate: Double = 0
     private var srtUrl: String = ""
@@ -178,6 +179,10 @@ final class Media: NSObject, @unchecked Sendable {
 
     func getAudioLevel() -> Float {
         currentAudioLevel
+    }
+
+    func getAudioChannelLevels() -> [Float] {
+        currentAudioChannelLevels
     }
 
     func getNumberOfAudioChannels() -> Int {
@@ -1098,9 +1103,14 @@ final class Media: NSObject, @unchecked Sendable {
 }
 
 extension Media: ProcessorDelegate {
-    func streamAudioLevel(audioLevel: Float, numberOfAudioChannels: Int, sampleRate: Double) {
+    func streamAudioLevel(audioLevel: Float,
+                          audioChannelLevels: [Float],
+                          numberOfAudioChannels: Int,
+                          sampleRate: Double)
+    {
         DispatchQueue.main.async {
             self.currentAudioLevel = audioLevel
+            self.currentAudioChannelLevels = audioChannelLevels
             self.numberOfAudioChannels = numberOfAudioChannels
             self.audioSampleRate = sampleRate
         }

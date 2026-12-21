@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 class AudioLevel: ObservableObject {
     @Published var level: Float = defaultAudioLevel
+    @Published var channelLevels: [Float] = []
 }
 
 @MainActor
@@ -282,6 +283,7 @@ extension Model {
                 return
             }
             try? session.setPreferredInput(inputPort)
+            preferTwoInputChannelsIfAvailable()
             guard let dataSourceId = mic.dataSourceId as? NSNumber,
                   let dataSource = inputPort.dataSources?.first(where: { $0.dataSourceID == dataSourceId })
             else {
@@ -289,6 +291,7 @@ extension Model {
             }
             try? setBuiltInMicAudioMode(dataSource: dataSource, preferStereoMic: preferStereoMic)
             try? session.setInputDataSource(dataSource)
+            preferTwoInputChannelsIfAvailable()
         }
         media.attachDefaultAudioDevice(builtinDelay: database.debug.builtinAudioAndVideoDelay)
         remoteControlStateChanged(state: RemoteControlState(mic: mic.id))
@@ -307,6 +310,12 @@ extension Model {
         }
         if newSampleRate != audio.sampleRate {
             audio.sampleRate = newSampleRate
+        }
+        let newChannelLevels = media.getAudioChannelLevels()
+        if newChannelLevels.count != audio.level.channelLevels.count
+            || zip(newChannelLevels, audio.level.channelLevels).contains(where: { abs($0 - $1) > 1 })
+        {
+            audio.level.channelLevels = newChannelLevels
         }
         if newAudioLevel == audio.level.level {
             return
@@ -360,6 +369,9 @@ extension Model {
             return
         }
         switchMicIfNeededAfterRouteChange()
+        processorControlQueue.async {
+            preferTwoInputChannelsIfAvailable()
+        }
         let session = AVAudioSession.sharedInstance()
         mic.inputGainSettable = session.isInputGainSettable
         mic.inputGain = session.inputGain
@@ -727,6 +739,15 @@ extension Model {
     private func stopTalkback() {
         media.setTalkback(cameraId: nil)
     }
+}
+
+private func preferTwoInputChannelsIfAvailable() {
+    let session = AVAudioSession.sharedInstance()
+    let numberOfChannels = min(session.maximumInputNumberOfChannels, 2)
+    guard numberOfChannels > 0, session.preferredInputNumberOfChannels != numberOfChannels else {
+        return
+    }
+    try? session.setPreferredInputNumberOfChannels(numberOfChannels)
 }
 
 private func setBuiltInMicAudioMode(
