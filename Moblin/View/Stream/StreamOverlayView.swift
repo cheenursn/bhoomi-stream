@@ -265,7 +265,10 @@ struct StreamOverlayView: View {
                             }
                         }
                         .padding(.leading, 8)
-                        Spacer()
+                        Spacer(minLength: 8)
+                        RightOverlayTopView(model: model, database: model.database)
+                            .padding(.trailing)
+                            .layoutPriority(1)
                     }
                 } else if orientation.unfoldedPosture != .tallCameraTop || streamOverlay.showingStatusDetails {
                     HStack {
@@ -274,10 +277,12 @@ struct StreamOverlayView: View {
                         Spacer()
                     }
                 }
-                HStack {
-                    Spacer()
-                    RightOverlayTopView(model: model, database: model.database)
-                        .padding(.trailing)
+                if !compact() {
+                    HStack {
+                        Spacer()
+                        RightOverlayTopView(model: model, database: model.database)
+                            .padding(.trailing)
+                    }
                 }
                 HStack {
                     StreamOverlayDebugView(debugOverlay: model.debugOverlay)
