@@ -223,6 +223,8 @@ final class AudioUnit: NSObject, @unchecked Sendable {
     private var output: AVCaptureAudioDataOutput?
     private var muted = false
     private var gain: Float = 1.0
+    private var channelGains: [Float] = [1.0, 1.0]
+    private let limiter = AudioLimiter()
     private var delay = 0.0
     weak var processor: Processor?
     private var selectedBufferedAudioId: UUID?
@@ -419,9 +421,10 @@ final class AudioUnit: NSObject, @unchecked Sendable {
         }
     }
 
-    func setGain(gain: Float) {
+    func setGain(gain: Float, channelGains: [Float]) {
         processorPipelineQueue.async {
             self.gain = gain
+            self.channelGains = channelGains
         }
     }
 
@@ -518,7 +521,9 @@ final class AudioUnit: NSObject, @unchecked Sendable {
                                        _ sampleBuffer: CMSampleBuffer,
                                        _ presentationTimeStamp: CMTime)
     {
-        guard let sampleBuffer = sampleBuffer.muted(muted)?.withGain(gain) else {
+        guard let sampleBuffer = sampleBuffer.muted(muted),
+              let sampleBuffer = limiter.process(sampleBuffer: sampleBuffer, gain: gain, channelGains: channelGains)
+        else {
             return
         }
         let presentationTimeStamp = presentationTimeStamp + CMTime(

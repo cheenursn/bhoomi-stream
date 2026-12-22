@@ -185,6 +185,8 @@ class SettingsAudioOutputToInputChannelsMap: Codable {
 class SettingsAudio: Codable, ObservableObject {
     var outputToInputChannelsMap: SettingsAudioOutputToInputChannelsMap = .init()
     @Published var gainDb: Float = 0.0
+    @Published var channel1GainDb: Float = 0.0
+    @Published var channel2GainDb: Float = 0.0
     @Published var preferStereoMic: Bool = false
 
     init() {}
@@ -192,6 +194,8 @@ class SettingsAudio: Codable, ObservableObject {
     enum CodingKeys: CodingKey {
         case audioOutputToInputChannelsMap
         case gainDb
+        case channel1GainDb
+        case channel2GainDb
         case preferStereoMic
     }
 
@@ -199,6 +203,8 @@ class SettingsAudio: Codable, ObservableObject {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(.audioOutputToInputChannelsMap, outputToInputChannelsMap)
         try container.encode(.gainDb, gainDb)
+        try container.encode(.channel1GainDb, channel1GainDb)
+        try container.encode(.channel2GainDb, channel2GainDb)
         try container.encode(.preferStereoMic, preferStereoMic)
     }
 
@@ -208,6 +214,8 @@ class SettingsAudio: Codable, ObservableObject {
                                                     SettingsAudioOutputToInputChannelsMap.self,
                                                     .init())
         gainDb = container.decode(.gainDb, Float.self, 0.0)
+        channel1GainDb = container.decode(.channel1GainDb, Float.self, 0.0)
+        channel2GainDb = container.decode(.channel2GainDb, Float.self, 0.0)
         preferStereoMic = container.decode(.preferStereoMic, Bool.self, false)
     }
 }

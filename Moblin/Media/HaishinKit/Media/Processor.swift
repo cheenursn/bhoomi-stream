@@ -107,8 +107,8 @@ final class Processor: @unchecked Sendable {
         audio.setMuted(muted: !value)
     }
 
-    func setAudioGain(gain: Float) {
-        audio.setGain(gain: gain)
+    func setAudioGain(gain: Float, channelGains: [Float]) {
+        audio.setGain(gain: gain, channelGains: channelGains)
     }
 
     func setAudioDelay(delay: Double) {

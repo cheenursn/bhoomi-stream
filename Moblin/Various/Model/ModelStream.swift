@@ -144,6 +144,7 @@ extension Model {
         if let streamingHistoryStream {
             streamingHistoryStream.stopTime = Date()
             streamingHistoryStream.totalBytes = streamTotalBytes
+            fillStreamReport(streamingHistoryStream)
             streamingHistory.append(stream: streamingHistoryStream)
             streamingHistory.store()
         }
@@ -876,7 +877,10 @@ extension Model {
 
     func updateAudioGain() {
         let gainDb = database.audio.gainDb + (getMicById(id: mic.current.id)?.gainDb ?? 0)
-        media.setAudioGain(gain: pow(10, gainDb / 20.0))
+        media.setAudioGain(gain: pow(10, gainDb / 20.0), channelGains: [
+            pow(10, database.audio.channel1GainDb / 20.0),
+            pow(10, database.audio.channel2GainDb / 20.0),
+        ])
     }
 
     func isShowingStatusStream() -> Bool {

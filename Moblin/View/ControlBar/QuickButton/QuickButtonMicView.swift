@@ -98,6 +98,74 @@ private struct QuickButtonMicCardRowView: View {
     }
 }
 
+private struct QuickButtonMicGainRowView: View {
+    let model: Model
+    let title: String
+    @Binding var gainDb: Float
+    let range: ClosedRange<Float>
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(title)
+                .font(.subheadline)
+                .frame(width: 80, alignment: .leading)
+            Slider(value: $gainDb, in: range, step: 1.0) { editing in
+                if !editing {
+                    model.storeSettings()
+                }
+            }
+            .onChange(of: gainDb) { _ in
+                model.updateAudioGain()
+            }
+            Text("\(formatOneDecimal(gainDb)) dB")
+                .font(.subheadline.monospacedDigit())
+                .frame(width: 66, alignment: .trailing)
+        }
+        .foregroundStyle(.white)
+    }
+}
+
+private struct QuickButtonMicVolumeView: View {
+    let model: Model
+    @ObservedObject var audio: SettingsAudio
+    @ObservedObject var provider: AudioProvider
+
+    var body: some View {
+        WorkspaceCardView(title: String(localized: "Volume boost")) {
+            if provider.numberOfChannels == 2 {
+                QuickButtonMicGainRowView(model: model,
+                                          title: String(localized: "Both"),
+                                          gainDb: $audio.gainDb,
+                                          range: 0.0 ... 24.0)
+                QuickButtonMicGainRowView(model: model,
+                                          title: String(localized: "Channel 1"),
+                                          gainDb: $audio.channel1GainDb,
+                                          range: -12.0 ... 12.0)
+                QuickButtonMicGainRowView(model: model,
+                                          title: String(localized: "Channel 2"),
+                                          gainDb: $audio.channel2GainDb,
+                                          range: -12.0 ... 12.0)
+            } else {
+                QuickButtonMicGainRowView(model: model,
+                                          title: String(localized: "Boost"),
+                                          gainDb: $audio.gainDb,
+                                          range: 0.0 ... 24.0)
+            }
+            HStack(spacing: 10) {
+                Text("Level")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 80, alignment: .leading)
+                AudioLevelView(model: model, big: true)
+                Spacer(minLength: 0)
+            }
+            Text("Raises the recording and the stream. Loud moments are held just below the top.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
 struct QuickButtonMicView: View {
     let model: Model
     @ObservedObject var mics: SettingsMics
@@ -106,6 +174,7 @@ struct QuickButtonMicView: View {
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 12) {
+                QuickButtonMicVolumeView(model: model, audio: model.database.audio, provider: model.audio)
                 WorkspaceCardView(title: String(localized: "Microphone")) {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 8)], spacing: 8) {
                         ForEach(mics.mics) { mic in

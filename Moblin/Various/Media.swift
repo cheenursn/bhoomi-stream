@@ -693,8 +693,8 @@ final class Media: NSObject, @unchecked Sendable {
         processor?.setHasAudio(value: !on)
     }
 
-    func setAudioGain(gain: Float) {
-        processor?.setAudioGain(gain: gain)
+    func setAudioGain(gain: Float, channelGains: [Float]) {
+        processor?.setAudioGain(gain: gain, channelGains: channelGains)
     }
 
     func setAudioDelay(delay: Double) {
