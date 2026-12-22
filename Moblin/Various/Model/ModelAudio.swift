@@ -5,6 +5,7 @@ import SwiftUI
 class AudioLevel: ObservableObject {
     @Published var level: Float = defaultAudioLevel
     @Published var channelLevels: [Float] = []
+    var watchLevel: Float = defaultAudioLevel
 }
 
 @MainActor
@@ -320,10 +321,13 @@ extension Model {
         if newAudioLevel == audio.level.level {
             return
         }
-        if abs(audio.level.level - newAudioLevel) > 7 {
+        if abs(audio.level.level - newAudioLevel) > 1 {
             audio.level.level = newAudioLevel
+        }
+        if abs(audio.level.watchLevel - newAudioLevel) > 7 {
+            audio.level.watchLevel = newAudioLevel
             if isWatchLocal() {
-                sendAudioLevelToWatch(audioLevel: audio.level.level)
+                sendAudioLevelToWatch(audioLevel: newAudioLevel)
             }
         }
     }
