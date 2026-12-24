@@ -160,6 +160,10 @@ struct StreamOverlayView: View {
         isCompactLandscape(orientation: orientation)
     }
 
+    private func narrow() -> Bool {
+        compact() && width < 300
+    }
+
     private func leadingPadding() -> CGFloat {
         if UIDevice.current.userInterfaceIdiom == .pad || orientation.isPortrait {
             15
@@ -188,7 +192,7 @@ struct StreamOverlayView: View {
                     BannersView(model: model, banners: model.banners)
                         .frame(maxWidth: orientation.isPortrait ? .infinity : 400)
                 }
-                if orientation.unfoldedPosture != .tallCameraTop {
+                if orientation.unfoldedPosture != .tallCameraTop, !narrow() {
                     HStack {
                         if orientation.unfoldedPosture?.fillsHeightAlignedLeft != true {
                             Spacer()
@@ -222,7 +226,7 @@ struct StreamOverlayView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                if compact() {
+                if compact(), !narrow() {
                     VStack {
                         Spacer()
                         CompactLandscapeBarView(model: model,
@@ -238,17 +242,19 @@ struct StreamOverlayView: View {
                                           streamOverlay: streamOverlay,
                                           zoom: model.zoom)
                 }
-                HStack {
-                    if orientation.unfoldedPosture == .tallCameraTop {
-                        Spacer()
+                if !narrow() {
+                    HStack {
+                        if orientation.unfoldedPosture == .tallCameraTop {
+                            Spacer()
+                        }
+                        VerticalZoomSliderView(model: model, zoom: model.zoom)
+                            .padding(.horizontal, 12)
+                        if orientation.unfoldedPosture != .tallCameraTop {
+                            Spacer()
+                        }
                     }
-                    VerticalZoomSliderView(model: model, zoom: model.zoom)
-                        .padding(.horizontal, 12)
-                    if orientation.unfoldedPosture != .tallCameraTop {
-                        Spacer()
-                    }
+                    .frame(maxHeight: .infinity)
                 }
-                .frame(maxHeight: .infinity)
                 if compact() {
                     HStack {
                         VStack(alignment: .leading, spacing: 6) {
@@ -266,9 +272,11 @@ struct StreamOverlayView: View {
                         }
                         .padding(.leading, 8)
                         Spacer(minLength: 8)
-                        RightOverlayTopView(model: model, database: model.database)
-                            .padding(.trailing)
-                            .layoutPriority(1)
+                        if !narrow() {
+                            RightOverlayTopView(model: model, database: model.database)
+                                .padding(.trailing)
+                                .layoutPriority(1)
+                        }
                     }
                 } else if orientation.unfoldedPosture != .tallCameraTop || streamOverlay.showingStatusDetails {
                     HStack {

@@ -7,6 +7,8 @@ private struct StatusPillStateView: View {
     var body: some View {
         Text(isLive ? String(localized: "Live") : isRecording ? String(localized: "Rec") : String(localized: "Ready"))
             .font(.footnote.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, 9)
             .padding(.vertical, 3)
             .background(Capsule().fill(isLive || isRecording ? Color.red : Color.white.opacity(0.18)))
@@ -57,6 +59,7 @@ struct TallStatusPillView: View {
                     .foregroundStyle(.secondary)
             }
             .font(.subheadline)
+            .lineLimit(1)
             .foregroundStyle(.white)
             .padding(.leading, 6)
             .padding(.trailing, 12)
