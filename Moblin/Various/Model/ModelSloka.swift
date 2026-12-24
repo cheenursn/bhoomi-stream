@@ -36,6 +36,23 @@ func splitSlokaVerses(_ text: String) -> [String] {
     return verses.filter { !$0.isEmpty }.map { $0.joined(separator: "\n") }
 }
 
+func findSlokaVerses(_ verses: [String], query: String) -> [Int] {
+    let query = query.trimmingCharacters(in: .whitespaces)
+    guard !query.isEmpty else {
+        return []
+    }
+    var found: [Int] = []
+    if let number = Int(query), verses.indices.contains(number - 1) {
+        found.append(number - 1)
+    }
+    for (index, verse) in verses.enumerated() where !found.contains(index) {
+        if verse.replacingOccurrences(of: "\n", with: " ").localizedStandardContains(query) {
+            found.append(index)
+        }
+    }
+    return found
+}
+
 func wrapSlokaLine(_ line: String, fits: (String) -> Bool) -> [String] {
     guard !fits(line) else {
         return [line]
@@ -98,6 +115,14 @@ extension Model {
             addOverlaySlokaLayer(scene: scene)
         }
         setSlokaPosition(SlokaPosition(verse: verse, shown: true))
+    }
+
+    func goToSlokaVerse(_ verse: Int) {
+        if sloka.position.shown {
+            showSlokaVerse(verse)
+        } else {
+            setSlokaPosition(SlokaPosition(verse: verse, shown: false))
+        }
     }
 
     func hideSloka() {

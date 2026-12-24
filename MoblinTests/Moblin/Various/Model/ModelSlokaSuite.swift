@@ -20,7 +20,27 @@ struct SlokaNextCase: CustomTestStringConvertible {
     let expected: SlokaPosition
 }
 
+struct FindSlokaVersesCase: CustomTestStringConvertible {
+    let testDescription: String
+    let query: String
+    let expected: [Int]
+}
+
 struct ModelSlokaSuite {
+    @Test(arguments: [
+        FindSlokaVersesCase(testDescription: "empty", query: "  ", expected: []),
+        FindSlokaVersesCase(testDescription: "number", query: "2", expected: [1]),
+        FindSlokaVersesCase(testDescription: "number outside the text", query: "9", expected: []),
+        FindSlokaVersesCase(testDescription: "number then text", query: "1", expected: [0, 2]),
+        FindSlokaVersesCase(testDescription: "words ignoring case", query: "NAMO", expected: [0, 1]),
+        FindSlokaVersesCase(testDescription: "words across lines", query: "namo namah", expected: [1]),
+        FindSlokaVersesCase(testDescription: "no match", query: "xyz", expected: []),
+    ])
+    func findVerses(_ testCase: FindSlokaVersesCase) {
+        #expect(findSlokaVerses(["om namo", "Namo\nnamah", "verse 1 again"], query: testCase.query) ==
+            testCase.expected)
+    }
+
     @Test(arguments: [
         SplitSlokaVersesCase(testDescription: "empty", text: " \n\n", expected: []),
         SplitSlokaVersesCase(testDescription: "one verse", text: "a\nb", expected: ["a\nb"]),

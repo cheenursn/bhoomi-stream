@@ -79,12 +79,31 @@ private struct SlokaVersesView: View {
     let model: Model
     @ObservedObject var selected: SettingsSloka
     @ObservedObject var sloka: SlokaProvider
+    @State private var query = ""
 
     var body: some View {
         let verses = splitSlokaVerses(selected.text)
+        let found = findSlokaVerses(verses, query: query)
+        let shownVerses = query.trimmingCharacters(in: .whitespaces).isEmpty ? Array(verses.indices) : found
         Form {
             Section {
-                ForEach(Array(verses.enumerated()), id: \.offset) { index, verse in
+                TextField("Verse number or words", text: $query)
+                    .disableAutocorrection(true)
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.go)
+                    .onSubmit {
+                        if let verse = found.first {
+                            model.showSlokaVerse(verse)
+                        }
+                    }
+            } footer: {
+                if shownVerses.isEmpty {
+                    Text("No verse matches.")
+                }
+            }
+            Section {
+                ForEach(shownVerses, id: \.self) { index in
+                    let verse = verses[index]
                     let shown = sloka.position == SlokaPosition(verse: index, shown: true)
                     Button {
                         if shown {
@@ -115,6 +134,81 @@ private struct SlokaVersesView: View {
             }
         }
         .navigationTitle(selected.name)
+    }
+}
+
+private struct SlokaJumpView: View {
+    let model: Model
+    let verses: [String]
+    let position: SlokaPosition
+    @State private var query = ""
+    @FocusState private var focused: Bool
+
+    private func go(_ verse: Int) {
+        model.goToSlokaVerse(verse)
+        query = ""
+        focused = false
+    }
+
+    var body: some View {
+        let found = findSlokaVerses(verses, query: query)
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                TextField("Verse number or words", text: $query)
+                    .disableAutocorrection(true)
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.go)
+                    .focused($focused)
+                    .onSubmit {
+                        if let verse = found.first {
+                            go(verse)
+                        }
+                    }
+            }
+            .font(.subheadline)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .background(RoundedRectangle(cornerRadius: 12).fill(workspaceSurfaceColor))
+            Button {
+                go(0)
+            } label: {
+                WorkspacePillLabelView(title: String(localized: "First"), image: "backward.end", fullWidth: false)
+            }
+            .buttonStyle(.plain)
+            .disabled(position.verse == 0)
+            .opacity(position.verse == 0 ? 0.4 : 1)
+        }
+        if !query.trimmingCharacters(in: .whitespaces).isEmpty {
+            if found.isEmpty {
+                Text("No verse matches.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(found.prefix(4), id: \.self) { index in
+                Button {
+                    go(index)
+                } label: {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(String(index + 1))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .frame(width: 34, alignment: .leading)
+                        Text(verses[index])
+                            .lineLimit(1)
+                            .foregroundStyle(.white)
+                        Spacer()
+                    }
+                    .font(.subheadline)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(workspaceSurfaceColor))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 }
 
@@ -170,7 +264,7 @@ private struct SlokaControlsView: View {
                 .lineLimit(3)
                 .foregroundStyle(position.shown ? .white : .secondary)
             HStack(spacing: 8) {
-                button(String(localized: "Previous"), "chevron.left") {
+                button(String(localized: "Back"), "chevron.left") {
                     model.showPreviousSlokaVerse()
                 }
                 .disabled(!position.shown || position.verse == 0)
@@ -193,6 +287,9 @@ private struct SlokaControlsView: View {
                         model.showSlokaVerse(position.verse)
                     }
                 }
+            }
+            if verses.count > 1 {
+                SlokaJumpView(model: model, verses: verses, position: position)
             }
         } else {
             Text("This sloka has no text yet.")
