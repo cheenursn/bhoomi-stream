@@ -60,7 +60,8 @@ extension Model {
             imageStepCount: steps.count,
             slokas: database.slokas.map { WatchProtocolSlokaName(id: $0.id, name: $0.name) },
             sloka: selectedSloka().flatMap { makeWatchSloka(sloka: $0, position: sloka.position) },
-            network: networkWarning
+            network: networkWarning,
+            device: deviceWarnings.isEmpty ? nil : deviceWarnings
         )
     }
 

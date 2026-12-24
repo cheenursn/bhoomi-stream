@@ -623,6 +623,8 @@ final class Model: NSObject, ObservableObject {
     var recordingHealth = RecordingHealth()
     var networkWarningTracker = NetworkWarningTracker()
     var networkWarning: WatchProtocolNetwork?
+    var deviceWarnings: [WatchProtocolDeviceWarning] = []
+    var latestViewerCount: Int?
     var streamSession: StreamSession?
     let streamSummary = StreamSummaryProvider()
     let recording = RecordingProvider()
@@ -1259,6 +1261,7 @@ final class Model: NSObject, ObservableObject {
         startPeriodicTimers()
         setupThermalState()
         setupMacStatusItem()
+        restoreYouTubeUploads()
         removeUnusedImages()
         removeUnusedAlertMedias()
         removeUnusedVTubers()
@@ -2022,6 +2025,8 @@ final class Model: NSObject, ObservableObject {
             media.updateVideoStreamBitrate(bitrate: stream.bitrate)
         }
         updateViewers()
+        updateDeviceWarnings()
+        updateStreamReportViewers()
         updateCurrentSsid()
         teslaGetChargeState()
         moblink.streamer?.updateStatus()
@@ -2142,6 +2147,7 @@ final class Model: NSObject, ObservableObject {
         if streamingPlatformsStatus != statusTopLeft.streamingPlatformStatuses {
             statusTopLeft.streamingPlatformStatuses = streamingPlatformsStatus
         }
+        latestViewerCount = hasCount ? newNumberOfViewers : nil
         let newNumberOfViewersCompact = updateViewersCompact(newNumberOfViewers, hasCount)
         if newNumberOfViewersCompact != statusTopLeft.numberOfViewersCompact {
             statusTopLeft.numberOfViewersCompact = newNumberOfViewersCompact
@@ -2679,6 +2685,7 @@ final class Model: NSObject, ObservableObject {
             battery.level = level
         }
         streamingHistoryStream?.updateLowestBatteryLevel(level: battery.level)
+        updateDeviceWarnings()
         if battery.level <= 0.07, !isBatteryCharging(), !isMac(), battery.level != -1 {
             makeWarningToast(title: lowBatteryMessage, vibrate: true)
             if database.chat.botEnabled, database.chat.botSendLowBatteryWarning {
@@ -2878,6 +2885,7 @@ final class Model: NSObject, ObservableObject {
             statusOther.thermalState = state
         }
         streamingHistoryStream?.updateHighestThermalState(thermalState: ThermalState(from: state))
+        updateDeviceWarnings()
         if isWatchLocal() {
             sendThermalStateToWatch(thermalState: state)
         }

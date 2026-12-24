@@ -9,6 +9,7 @@ extension WatchModel {
         }
         let state = try JSONDecoder().decode(WatchProtocolState.self, from: data)
         playNetworkHaptic(old: control.state.network, new: state.network)
+        playDeviceHaptic(old: control.state.device ?? [], new: state.device ?? [])
         if state != control.state {
             control.state = state
         }
@@ -27,6 +28,13 @@ extension WatchModel {
                 WKInterfaceDevice.current().play(.retry)
             }
         }
+    }
+
+    private func playDeviceHaptic(old: [WatchProtocolDeviceWarning], new: [WatchProtocolDeviceWarning]) {
+        guard new.contains(where: { !old.contains($0) }) else {
+            return
+        }
+        WKInterfaceDevice.current().play(.notification)
     }
 
     func setPhoneReachable(_ reachable: Bool) {

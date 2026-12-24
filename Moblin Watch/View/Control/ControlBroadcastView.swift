@@ -25,6 +25,43 @@ struct NetworkWarningView: View {
     }
 }
 
+private struct DeviceWarningView: View {
+    let warning: WatchProtocolDeviceWarning
+
+    var body: some View {
+        switch warning {
+        case .lowBattery:
+            capsule("Phone battery low", "battery.25percent", .orange)
+        case .hot:
+            capsule("Phone hot", "flame.fill", .red)
+        case .lowStorage:
+            capsule("Phone storage low", "externaldrive.badge.exclamationmark", .orange)
+        }
+    }
+
+    private func capsule(_ title: LocalizedStringKey, _ image: String, _ color: Color) -> some View {
+        Label(title, systemImage: image)
+            .font(.caption.bold())
+            .foregroundStyle(.black)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(color))
+    }
+}
+
+struct PhoneWarningsView: View {
+    @ObservedObject var control: Control
+
+    var body: some View {
+        VStack(spacing: 4) {
+            NetworkWarningView(control: control)
+            ForEach(control.state.device ?? [], id: \.self) {
+                DeviceWarningView(warning: $0)
+            }
+        }
+    }
+}
+
 struct PhoneUnreachableView: View {
     @ObservedObject var control: Control
 
@@ -34,7 +71,7 @@ struct PhoneUnreachableView: View {
                 .font(.caption)
                 .foregroundStyle(.orange)
         } else {
-            NetworkWarningView(control: control)
+            PhoneWarningsView(control: control)
         }
     }
 }

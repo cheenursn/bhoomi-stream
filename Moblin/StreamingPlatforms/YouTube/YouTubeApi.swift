@@ -415,10 +415,31 @@ class YouTubeApi {
         }
     }
 
-    func makeVideoUploadRequest(url: URL) -> URLRequest {
+    func makeVideoUploadRequest(url: URL, offset: UInt64, size: UInt64, wifiOnly: Bool) -> URLRequest {
         var request = createRequest(url: url, method: "PUT")
         request.setContentType("video/mp4")
+        request.allowsCellularAccess = !wifiOnly
+        if offset > 0 {
+            request.setValue("bytes \(offset)-\(size - 1)/\(size)", forHTTPHeaderField: "Content-Range")
+        }
         return request
+    }
+
+    func queryVideoUpload(url: URL, size: UInt64, onCompleted: @escaping @MainActor (YouTubeUploadProgress) -> Void) {
+        var request = createRequest(url: url, method: "PUT")
+        request.setValue("bytes */\(size)", forHTTPHeaderField: "Content-Range")
+        request.httpBody = Data()
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let range = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Range")
+            let progress = youTubeUploadProgress(status: status,
+                                                 range: range,
+                                                 data: data ?? Data(),
+                                                 failed: error != nil)
+            DispatchQueue.main.async {
+                onCompleted(progress)
+            }
+        }.resume()
     }
 
     func updateVideoCategoryAndTags(videoId: String,

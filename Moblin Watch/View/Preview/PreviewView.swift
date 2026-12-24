@@ -165,7 +165,7 @@ struct PreviewView: View {
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .frame(maxWidth: .infinity)
                 VStack {
-                    NetworkWarningView(control: model.control)
+                    PhoneWarningsView(control: model.control)
                     Spacer()
                 }
                 .allowsHitTesting(false)

@@ -6,6 +6,7 @@ struct StreamSession {
     private(set) var drops = 0
     private(set) var offlineSeconds = 0.0
     private(set) var everConnected = false
+    private(set) var peakViewers: Int?
     private(set) var recordingUrls: [URL] = []
     private var offlineSince: Date?
 
@@ -34,6 +35,10 @@ struct StreamSession {
             offlineSeconds += now.timeIntervalSince(offlineSince)
         }
         offlineSince = nil
+    }
+
+    mutating func viewers(_ count: Int) {
+        peakViewers = max(peakViewers ?? 0, count)
     }
 
     mutating func recordingStarted(url: URL?) {
