@@ -598,10 +598,10 @@ struct MainView: View {
                     if pinchStartAmount == nil {
                         pinchStartAmount = amount
                     }
-                    model.changeZoomX(amount: Float(amount / (pinchStartAmount ?? amount)))
+                    model.changeZoomX(amount: Float(amount / (pinchStartAmount ?? amount)), rate: 8)
                 }
                 .onEnded { amount in
-                    model.commitZoomX(amount: Float(amount / (pinchStartAmount ?? amount)))
+                    model.commitZoomX(amount: Float(amount / (pinchStartAmount ?? amount)), rate: 8)
                     pinchStartAmount = nil
                 }
         )

@@ -20,7 +20,7 @@ private struct VerticalZoomSliderInnerView: View {
     private func setZoom(fraction: Double) {
         let (minX, maxX) = range()
         let fraction = Float(fraction.clamped(to: 0 ... 1))
-        model.setZoomX(x: minX * pow(maxX / minX, fraction))
+        model.setZoomX(x: minX * pow(maxX / minX, fraction), rate: 8)
     }
 
     var body: some View {
