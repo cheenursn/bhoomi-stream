@@ -1200,6 +1200,9 @@ final class Model: NSObject, ObservableObject {
         removeUnusedKeychainItems()
         media = Media(delegate: self)
         setupAppIntents()
+        #if DEBUG
+        showDebugLaunchPanel()
+        #endif
         faxReceiver.delegate = self
         haptics.delegate = self
         fixAlertMediasNoUpdate()
