@@ -242,7 +242,7 @@ struct StreamOverlayView: View {
                                           streamOverlay: streamOverlay,
                                           zoom: model.zoom)
                 }
-                if !narrow() {
+                if !compact() || width >= 450 {
                     HStack {
                         if orientation.unfoldedPosture == .tallCameraTop {
                             Spacer()

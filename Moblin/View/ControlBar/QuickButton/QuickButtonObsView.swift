@@ -354,6 +354,8 @@ struct QuickButtonObsView: View {
                         Label("OBS remote control", systemImage: "dot.radiowaves.left.and.right")
                     }
                 }
+            } else {
+                Text("Set up a stream to control OBS from here.")
             }
         }
         .onAppear {

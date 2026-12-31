@@ -42,6 +42,10 @@ struct QuickButtonBitrateView: View {
                             }
                         }
                     }
+                } else {
+                    Text("Set up a stream to choose its bitrate.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
                 NavigationLink {
                     BitratePresetsSettingsView(database: model.database)
@@ -53,6 +57,7 @@ struct QuickButtonBitrateView: View {
                 }
                 .buttonStyle(.plain)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
         }
         .scrollIndicators(.hidden)

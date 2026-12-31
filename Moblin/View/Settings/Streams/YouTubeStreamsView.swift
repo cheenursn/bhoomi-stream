@@ -348,23 +348,21 @@ struct YouTubeStreamsView: View {
                         preflightStream = stream
                     }
                 }
+                Button {
+                    model.resetWizard()
+                    createStreamWizard.presentingYouTube = true
+                } label: {
+                    WorkspacePillLabelView(title: String(localized: "Add YouTube stream"), image: "plus")
+                }
+                .buttonStyle(.plain)
+                .disabled(model.isLive || model.isRecording)
+                .padding(.top, 2)
                 HStack(spacing: 8) {
-                    Button {
-                        model.resetWizard()
-                        createStreamWizard.presentingYouTube = true
-                    } label: {
-                        WorkspacePillLabelView(title: String(localized: "Add YouTube stream"),
-                                               image: "plus",
-                                               fullWidth: false)
-                    }
-                    .disabled(model.isLive || model.isRecording)
                     NavigationLink {
                         OccasionsView(database: database)
                             .workspaceBack(parent: String(localized: "Streams"), title: String(localized: "Occasions"))
                     } label: {
-                        WorkspacePillLabelView(title: String(localized: "Occasions"),
-                                               image: "sparkles",
-                                               fullWidth: false)
+                        WorkspacePillLabelView(title: String(localized: "Occasions"), image: "sparkles")
                     }
                     NavigationLink {
                         Form {
@@ -374,13 +372,11 @@ struct YouTubeStreamsView: View {
                         .workspaceBack(parent: String(localized: "Streams"), title: String(localized: "YouTube account"))
                     } label: {
                         WorkspacePillLabelView(title: database.youTubeAccountHandle.isEmpty ?
-                            String(localized: "YouTube account") : database.youTubeAccountHandle,
-                            image: "person.crop.circle",
-                            fullWidth: false)
+                            String(localized: "Account") : database.youTubeAccountHandle,
+                            image: "person.crop.circle")
                     }
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 2)
             }
             .padding(12)
         }

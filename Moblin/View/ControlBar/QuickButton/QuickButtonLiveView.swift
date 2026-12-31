@@ -166,6 +166,8 @@ struct QuickButtonLiveView: View {
                     GoLiveNotificationView(model: model, stream: stream)
                 }
                 ShortcutView(model: model, database: database, stream: stream)
+            } else {
+                Text("Set up a stream to see its details here.")
             }
         }
         .navigationTitle("Stream")
