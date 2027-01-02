@@ -131,7 +131,7 @@ private struct IconAndSettingsView: View {
             Button {
                 model.toggleShowingPanel(type: nil, panel: .store)
             } label: {
-                Image("BhoomiCreativesLogo")
+                Image("AppIconNoBackground")
                     .interpolation(.high)
                     .resizable()
                     .scaledToFit()
